@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { useActionFeedback } from "@/components/ui/toast";
 import type { ActionState } from "./actions";
 
 type Props = {
@@ -14,19 +16,14 @@ type Props = {
 export function AuthForm({ mode, action, next }: Props) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const register = mode === "register";
+  useActionFeedback(state, {
+    error: register ? "Account could not be created" : "Sign-in failed",
+    success: register ? "Account created" : "Sign-in complete",
+  });
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      {state?.error ? (
-        <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">
-          {state.error}
-        </p>
-      ) : null}
-      {state?.message ? (
-        <p role="status" className="rounded-control bg-success-bg px-3 py-2 text-sm font-semibold text-success">
-          {state.message}
-        </p>
-      ) : null}
+      {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
       {next ? <input type="hidden" name="next" value={next} /> : null}
       {register ? <Field label="Full name" id="fullName" autoComplete="name" required /> : null}
       <Field label="Email" id="email" type="email" autoComplete="email" required />

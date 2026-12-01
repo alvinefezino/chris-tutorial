@@ -2,10 +2,16 @@
 
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { useActionFeedback } from "@/components/ui/toast";
 import { decideRegistration } from "./actions";
 
 export function DecisionForm({ id }: { id: string }) {
   const [state, action, pending] = useActionState(decideRegistration, undefined);
+  useActionFeedback(state, {
+    error: "Registration decision could not be saved",
+    success: "Registration decision saved",
+  });
   const [rejecting, setRejecting] = useState(false);
   return (
     <form action={action} className="space-y-3">
@@ -30,8 +36,7 @@ export function DecisionForm({ id }: { id: string }) {
           </>
         )}
       </div>
-      {state?.error ? <p role="alert" className="text-sm font-semibold text-danger">{state.error}</p> : null}
-      {state?.message ? <p role="status" className="text-sm font-semibold text-success">{state.message}</p> : null}
+      {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
     </form>
   );
 }

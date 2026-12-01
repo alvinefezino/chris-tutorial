@@ -3,6 +3,8 @@ import Link from "next/link";
 import { AuthForm } from "../auth-form";
 import { login, signInWithGoogle } from "../actions";
 import { Button } from "@/components/ui/button";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { FeedbackToast } from "@/components/ui/toast";
 import { safeNext } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -25,9 +27,10 @@ export default async function LoginPage({
         <p className="mt-1 text-muted">Use the email you registered with.</p>
       </div>
       {error && errors[error] ? (
-        <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">
-          {errors[error]}
-        </p>
+        <>
+          <FeedbackToast tone="error" title="Sign-in issue" description={errors[error]} />
+          <FeedbackAlert heading="Sign-in issue">{errors[error]}</FeedbackAlert>
+        </>
       ) : null}
       <AuthForm mode="login" action={login} next={next ? safeNext(next) : undefined} />
       <form action={signInWithGoogle}>

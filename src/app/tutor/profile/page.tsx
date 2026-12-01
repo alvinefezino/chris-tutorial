@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
+import { FeedbackAlert } from "@/components/ui/alert";
 import { Field } from "@/components/ui/field";
 import { ActionForm } from "@/components/action-form";
 import { saveProfile } from "./actions";
@@ -22,9 +23,9 @@ export default async function TutorProfilePage() {
         <p className="mt-1 text-muted">Shown on the Meet your tutors page once an administrator approves it. Editing a published profile takes it down until it is approved again.</p>
       </div>
       <Card className="space-y-4">
-        <p className="text-sm font-semibold" role="status">
+        <FeedbackAlert tone={p?.published ? "success" : "warning"} heading="Profile status">
           {p?.published ? "Status: visible on the public page." : p ? "Status: waiting for administrator approval." : "Status: not written yet."}
-        </p>
+        </FeedbackAlert>
         <ActionForm action={saveProfile} submitLabel="Save profile">
           <Field label="Name shown to students" id="name" defaultValue={p?.display_name ?? ""} required />
           <Field label="Headline" id="headline" defaultValue={p?.headline ?? ""} hint="For example: Mathematics tutor. Up to 120 characters." />

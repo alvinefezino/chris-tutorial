@@ -4,6 +4,8 @@ import { useActionState, useCallback, useEffect, useRef, useState, useTransition
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { useActionFeedback } from "@/components/ui/toast";
 import type { ActionState } from "@/app/(auth)/actions";
 import { saveExamAnswer, submitExamAttempt } from "./actions";
 
@@ -51,6 +53,19 @@ export function ExamAttempt({
   const [violationState, setViolationState] = useState<"sending" | "submitted" | "error" | null>(null);
   const [saving, startSaving] = useTransition();
   const [submitState, submitAction, submitting] = useActionState<ActionState, FormData>(submitExamAttempt, undefined);
+  useActionFeedback(submitState, {
+    error: "Exam submission failed",
+    success: "Exam submitted",
+  });
+  useActionFeedback(saveError ? { error: saveError } : undefined, {
+    error: "Answer could not be saved",
+  });
+  useActionFeedback(
+    violationState === "error"
+      ? { error: "The server could not confirm submission. Do not continue the exam." }
+      : undefined,
+    { error: "Exam submission needs attention" },
+  );
   const terminalRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const autoSubmitted = useRef(false);
@@ -264,9 +279,8 @@ export function ExamAttempt({
             <p className="text-sm text-muted" aria-live="polite">{saving ? "Saving answer..." : "Answers save automatically."}</p>
           </div>
 
-          {saveError ? <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">{saveError}</p> : null}
-          {submitState?.error ? <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">{submitState.error}</p> : null}
-          {submitState?.message ? <p role="status" className="rounded-control bg-success-bg px-3 py-2 text-sm font-semibold text-success">{submitState.message}</p> : null}
+          {saveError ? <FeedbackAlert>{saveError}</FeedbackAlert> : null}
+          {submitState?.error ? <FeedbackAlert>{submitState.error}</FeedbackAlert> : null}
           {examSubmitted ? <Link href="/dashboard/exams" className="text-sm font-semibold text-accent underline underline-offset-4">Return to exams</Link> : null}
           {violationState === "sending" ? <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">A terminal rule was detected. Submitting your attempt now...</p> : null}
           {violationState === "submitted" ? (

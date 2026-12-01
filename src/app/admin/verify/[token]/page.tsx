@@ -24,7 +24,7 @@ export default async function VerifyIdPage({ params }: { params: Promise<{ token
   return (
     <div className="max-w-xl space-y-4">
       <h1 className="text-2xl font-bold">Verify student ID</h1>
-      <Card className="space-y-3" role="status">
+      <Card className="space-y-3" role={r && !forbidden ? "status" : "alert"}>
         {forbidden ? (
           <p className="font-semibold text-danger">Your account is not allowed to verify student IDs.</p>
         ) : !r ? (

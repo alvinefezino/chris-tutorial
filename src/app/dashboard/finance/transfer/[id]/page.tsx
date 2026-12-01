@@ -55,7 +55,7 @@ export default async function BankTransferPage({ params }: { params: Promise<{ i
       {payment.status === "succeeded" ? (
         <Card role="status"><p className="font-semibold text-success">Payment confirmed. Your subscription is active.</p></Card>
       ) : payment.status !== "pending" ? (
-        <Card role="status"><p className="font-semibold">This payment is {payment.status} and cannot accept a transfer report.</p></Card>
+        <Card role="alert"><p className="font-semibold">This payment is {payment.status} and cannot accept a transfer report.</p></Card>
       ) : latest?.status === "submitted" ? (
         <Card role="status" className="space-y-2">
           <p className="font-semibold">Transfer submitted for review</p>

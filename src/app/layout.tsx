@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/montserrat";
 import { ThemeProvider } from "next-themes";
 import { CookieManager } from "@/components/cookie-manager";
+import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,8 +17,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          {children}
-          <CookieManager />
+          <ToastProvider>
+            {children}
+            <CookieManager />
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

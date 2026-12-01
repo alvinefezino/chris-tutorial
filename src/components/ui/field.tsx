@@ -9,7 +9,7 @@ export function Field({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; id: string; hint?: string }) {
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <label htmlFor={id} className="block text-sm font-semibold">
         {label}
       </label>
@@ -18,7 +18,7 @@ export function Field({
         name={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
         className={cn(
-          "min-h-11 w-full rounded-control border border-border bg-surface px-3 text-base text-foreground placeholder:text-muted",
+          "min-h-11 min-w-0 w-full rounded-control border border-border bg-surface px-3 text-base text-foreground placeholder:text-muted",
           className,
         )}
         {...props}

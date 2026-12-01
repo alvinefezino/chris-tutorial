@@ -4,15 +4,32 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen, CalendarCheck, CalendarDays, CalendarRange, ClipboardList, ClipboardCheck,
-  CreditCard, GraduationCap, IdCard, LayoutDashboard, Library, Package,
-  RotateCcw, ShieldCheck, UserCog, Users, Globe, UserRound,
+  BookOpen,
+  CalendarCheck,
+  CalendarDays,
+  CalendarRange,
+  ClipboardList,
+  ClipboardCheck,
+  CreditCard,
+  GraduationCap,
+  IdCard,
+  LayoutDashboard,
+  Library,
+  LogOut,
+  Menu,
+  Package,
+  RotateCcw,
+  ShieldCheck,
+  UserCog,
+  Users,
+  Globe,
+  UserRound,
+  X,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Brand } from "./brand";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { LogOut, Menu, X } from "lucide-react";
-import { useState } from "react";
 
 export type NavIcon =
   | "overview" | "subjects" | "sessions" | "finance" | "attendance" | "id" | "verification" | "profile"
@@ -58,15 +75,34 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [moreOpen, setMoreOpen] = useState(false);
-  const bottom = items.length > 5 ? items.slice(0, 4) : items;
-  const overflow = items.length > 5 ? items.slice(4) : [];
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const isActive = (href: string) =>
     pathname === href || (href.split("/").length > 2 && pathname.startsWith(href));
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (!headerRef.current?.contains(event.target as Node)) setMobileMenuOpen(false);
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[260px_1fr]">
-      <aside className="hidden border-r border-border bg-surface md:flex md:flex-col md:p-4">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="hidden border-r border-border bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:p-4">
         <div className="px-2 py-3">
           <Brand href="/dashboard" />
         </div>
@@ -74,101 +110,88 @@ export function AppShell({
           {items.map(({ href, label, icon }) => {
             const Icon = iconMap[icon];
             return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={cn(
-                "flex min-h-11 items-center gap-3 rounded-control px-3 text-sm font-semibold",
-                isActive(href) ? "bg-navy text-white dark:bg-accent dark:text-accent-foreground" : "hover:bg-background",
-              )}
-            >
-              <Icon size={18} aria-hidden="true" />
-              {label}
-            </Link>
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive(href) ? "page" : undefined}
+                className={cn(
+                  "flex min-h-11 items-center gap-3 rounded-control px-3 text-sm font-semibold",
+                  isActive(href) ? "bg-navy text-white dark:bg-accent dark:text-accent-foreground" : "hover:bg-background",
+                )}
+              >
+                <Icon size={18} aria-hidden="true" />
+                {label}
+              </Link>
             );
           })}
         </nav>
       </aside>
 
-      <div className="flex min-w-0 flex-col pb-20 md:pb-0">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8">
-          <div className="md:hidden">
-            <Brand href="/dashboard" />
-          </div>
-          <p className="hidden truncate text-sm text-muted md:block">{userLabel}</p>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <form action={signOutAction}>
+      <div className="flex min-w-0 flex-col">
+        <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-background px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <button
-                type="submit"
-                aria-label="Sign out"
-                className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-surface hover:bg-background"
+                ref={menuButtonRef}
+                type="button"
+                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="portal-mobile-nav"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground hover:bg-background lg:hidden"
               >
-                <LogOut size={18} aria-hidden="true" />
+                {mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
               </button>
-            </form>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
-      </div>
-
-      {moreOpen ? (
-        <div className="fixed inset-x-0 bottom-14 z-20 max-h-[60dvh] overflow-y-auto border-t border-border bg-surface p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] md:hidden">
-          <ul>
-            {overflow.map(({ href, label, icon }) => {
-              const Icon = iconMap[icon];
-              return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={() => setMoreOpen(false)}
-                  className="flex min-h-12 items-center gap-3 rounded-control px-3 text-sm font-semibold hover:bg-background"
+              <div className="min-w-0 lg:hidden">
+                <Brand href="/dashboard" />
+              </div>
+              <p className="hidden min-w-0 truncate text-sm text-muted lg:block">{userLabel}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <ThemeToggle />
+              <form action={signOutAction}>
+                <button
+                  type="submit"
+                  aria-label="Sign out"
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-surface hover:bg-background"
                 >
-                  <Icon size={18} aria-hidden="true" />
-                  {label}
-                </Link>
-              </li>
-              );
-            })}
-          </ul>
-        </div>
-      ) : null}
-      <nav
-        aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
-        style={{ gridTemplateColumns: `repeat(${bottom.length + (overflow.length ? 1 : 0)}, minmax(0, 1fr))` }}
-      >
-        {bottom.map(({ href, label, icon }) => {
-          const Icon = iconMap[icon];
-          return (
-          <Link
-            key={href}
-            href={href}
-            onClick={() => setMoreOpen(false)}
-            aria-current={isActive(href) ? "page" : undefined}
-            className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold",
-              isActive(href) ? "text-accent" : "text-muted",
-            )}
-          >
-            <Icon size={20} aria-hidden="true" />
-            {label}
-          </Link>
-          );
-        })}
-        {overflow.length ? (
-          <button
-            type="button"
-            onClick={() => setMoreOpen((o) => !o)}
-            aria-expanded={moreOpen}
-            className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted"
-          >
-            {moreOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-            More
-          </button>
-        ) : null}
-      </nav>
+                  <LogOut size={18} aria-hidden="true" />
+                </button>
+              </form>
+            </div>
+          </div>
+          {mobileMenuOpen ? (
+            <nav
+              id="portal-mobile-nav"
+              aria-label="Mobile primary"
+              className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface p-3 shadow-card lg:hidden"
+            >
+              <ul className="grid gap-1">
+                {items.map(({ href, label, icon }) => {
+                  const Icon = iconMap[icon];
+                  return (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        aria-current={isActive(href) ? "page" : undefined}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          "flex min-h-12 items-center gap-3 rounded-control px-3 text-sm font-semibold",
+                          isActive(href) ? "bg-navy text-white dark:bg-accent dark:text-accent-foreground" : "text-foreground hover:bg-background",
+                        )}
+                      >
+                        <Icon size={18} aria-hidden="true" />
+                        {label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          ) : null}
+        </header>
+        <main className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">{children}</main>
+      </div>
     </div>
   );
 }

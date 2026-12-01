@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { useActionFeedback } from "@/components/ui/toast";
 import { formatNaira, priceBreakdown } from "@/lib/money";
 import { startCheckout } from "../../actions";
 
@@ -18,6 +20,7 @@ export function CheckoutForm(props: {
   initialTotal: string;
 }) {
   const [state, action, pending] = useActionState(startCheckout, undefined);
+  useActionFeedback(state, { error: "Checkout could not be prepared" });
   const eligible = props.subjects.filter((s) => s.registered);
   const [chosen, setChosen] = useState<string[]>([]);
 
@@ -78,7 +81,7 @@ export function CheckoutForm(props: {
         <p className="text-sm text-muted">Transfer to the tutorial account and submit your transfer reference with a receipt image. Access starts after staff verify the transfer.</p>
       </Card>
 
-      {state?.error ? <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">{state.error}</p> : null}
+      {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
       <Button type="submit" size="lg" disabled={pending || blocked} className="w-full">
         {pending ? "Preparing transfer..." : `Continue with ${formatNaira(b.total)} bank transfer`}
       </Button>

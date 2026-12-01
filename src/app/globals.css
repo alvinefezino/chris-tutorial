@@ -79,6 +79,31 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+:where([role="alert"]:not([data-feedback-toast])) {
+  overflow-wrap: anywhere;
+  border: 1px solid var(--danger);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 0.75rem 1rem;
+}
+
+:where([role="status"]:not([data-feedback-toast]):not([aria-live="polite"])) {
+  overflow-wrap: anywhere;
+  border: 1px solid var(--success);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  color: var(--success);
+  padding: 0.75rem 1rem;
+}
+
 :where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;

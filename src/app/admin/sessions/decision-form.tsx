@@ -3,10 +3,16 @@
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { useActionFeedback } from "@/components/ui/toast";
 import { decideSession } from "./actions";
 
 export function SessionDecision({ id, mode, venue, url }: { id: string; mode: "physical" | "online"; venue: string | null; url: string | null }) {
   const [state, action, pending] = useActionState(decideSession, undefined);
+  useActionFeedback(state, {
+    error: "Session decision could not be saved",
+    success: "Session decision saved",
+  });
   const [rejecting, setRejecting] = useState(false);
   return (
     <form action={action} className="space-y-3">
@@ -34,8 +40,7 @@ export function SessionDecision({ id, mode, venue, url }: { id: string; mode: "p
           </>
         )}
       </div>
-      {state?.error ? <p role="alert" className="text-sm font-semibold text-danger">{state.error}</p> : null}
-      {state?.message ? <p role="status" className="text-sm font-semibold text-success">{state.message}</p> : null}
+      {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
     </form>
   );
 }

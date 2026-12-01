@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { FeedbackToast } from "@/components/ui/toast";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatLagos } from "@/lib/dates";
@@ -49,10 +51,16 @@ export default async function StudentExamsPage({
         <p className="mt-1 text-muted">Each exam allows one attempt. Your answers save automatically; results appear after staff publish them.</p>
       </header>
       {params.error && errorMessages[params.error] ? (
-        <p role="alert" className="rounded-control bg-warning-bg px-3 py-2 text-sm font-semibold text-warning">{errorMessages[params.error]}</p>
+        <>
+          <FeedbackToast tone="error" title="Exam access issue" description={errorMessages[params.error]} />
+          <FeedbackAlert tone="warning" heading="Exam access issue">{errorMessages[params.error]}</FeedbackAlert>
+        </>
       ) : null}
       {params.submitted ? (
-        <p role="status" className="rounded-control bg-success-bg px-3 py-2 text-sm font-semibold text-success">Your exam has been submitted. Check Results after they are published.</p>
+        <>
+          <FeedbackToast tone="success" title="Exam submitted" description="Check Results after they are published." />
+          <FeedbackAlert tone="success" heading="Exam submitted">Check Results after they are published.</FeedbackAlert>
+        </>
       ) : null}
 
       {examsList.length === 0 ? (

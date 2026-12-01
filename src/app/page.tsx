@@ -59,7 +59,7 @@ export default async function Home() {
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-[3fr_2fr] md:py-20">
             <div>
               <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight md:text-5xl">
-                {text("public_site.hero_title", "Tutorials for 100-level and carryover students at FUTES Iyin-Ekiti")}
+                {text("public_site.hero_title", "Tutorials for 100-level students at FUTES Iyin-Ekiti")}
               </h1>
               <p className="mt-4 max-w-xl text-base text-white/85 md:text-lg">
                 {text("public_site.hero_description", "Register for your subjects, see tutorial schedules, take practice tests and sit examinations in one place.")}

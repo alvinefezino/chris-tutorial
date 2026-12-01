@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { useActionFeedback } from "@/components/ui/toast";
 import { submitVerification } from "./actions";
 
 export function VerificationForm({
@@ -17,18 +19,13 @@ export function VerificationForm({
   programme: string | null;
 }) {
   const [state, action, pending] = useActionState(submitVerification, undefined);
+  useActionFeedback(state, {
+    error: "Verification could not be submitted",
+    success: "Verification submitted",
+  });
   return (
     <form action={action} className="space-y-4" noValidate>
-      {state?.error ? (
-        <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">
-          {state.error}
-        </p>
-      ) : null}
-      {state?.message ? (
-        <p role="status" className="rounded-control bg-success-bg px-3 py-2 text-sm font-semibold text-success">
-          {state.message}
-        </p>
-      ) : null}
+      {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
       <div className="space-y-1.5">
         <label htmlFor="level" className="block text-sm font-semibold">Level</label>
         <select id="level" name="level" required defaultValue={level?.toString() ?? "100"} className="min-h-11 w-full rounded-control border border-border bg-surface px-3 text-base">

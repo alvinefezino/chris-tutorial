@@ -169,7 +169,18 @@
     "must": [],
     "avoid": []
   },
-  "decisions": [],
+  "decisions": [
+    {
+      "decision": "Use hamburger navigation on mobile and tablet, with the full navigation sidebar reserved for desktop.",
+      "reason": "Keep navigation easy to reach without compressing page content at smaller breakpoints.",
+      "source": "User request"
+    },
+    {
+      "decision": "Use token-based inline alerts, dismissible toast notifications, and confirmation dialogs for destructive actions.",
+      "reason": "Make important feedback and irreversible actions clear and consistent across the portal.",
+      "source": "User request"
+    }
+  ],
   "evidence": [
     {
       "fact": "components.installed",

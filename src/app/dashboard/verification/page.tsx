@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
+import { FeedbackAlert } from "@/components/ui/alert";
 import { StatusBadge, type VerificationStatus } from "@/components/ui/status-badge";
 import { VerificationForm } from "../verification-form";
 
@@ -29,9 +30,7 @@ export default async function VerificationPage() {
       </div>
       <Card className="space-y-4">
         {status === "rejected" && student.verification_reason ? (
-          <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">
-            Reason: {student.verification_reason}
-          </p>
+          <FeedbackAlert heading="Verification rejected">Reason: {student.verification_reason}</FeedbackAlert>
         ) : null}
         {canSubmit ? (
           <VerificationForm

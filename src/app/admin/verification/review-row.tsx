@@ -2,10 +2,16 @@
 
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { useActionFeedback } from "@/components/ui/toast";
 import { reviewVerification } from "./actions";
 
 export function ReviewRow({ studentId }: { studentId: string }) {
   const [state, action, pending] = useActionState(reviewVerification, undefined);
+  useActionFeedback(state, {
+    error: "Student verification could not be reviewed",
+    success: "Student verification updated",
+  });
   const [rejecting, setRejecting] = useState(false);
 
   return (
@@ -47,16 +53,7 @@ export function ReviewRow({ studentId }: { studentId: string }) {
           </>
         )}
       </div>
-      {state?.error ? (
-        <p role="alert" className="text-sm font-semibold text-danger">
-          {state.error}
-        </p>
-      ) : null}
-      {state?.message ? (
-        <p role="status" className="text-sm font-semibold text-success">
-          {state.message}
-        </p>
-      ) : null}
+      {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
     </form>
   );
 }

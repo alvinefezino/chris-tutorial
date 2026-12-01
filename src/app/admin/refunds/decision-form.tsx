@@ -2,10 +2,16 @@
 
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FeedbackAlert } from "@/components/ui/alert";
+import { useActionFeedback } from "@/components/ui/toast";
 import { decideRefund } from "./actions";
 
 export function RefundDecision({ id }: { id: string }) {
   const [state, action, pending] = useActionState(decideRefund, undefined);
+  useActionFeedback(state, {
+    error: "Refund decision could not be saved",
+    success: "Refund decision saved",
+  });
   const [rejecting, setRejecting] = useState(false);
   return (
     <form action={action} className="space-y-3">
@@ -29,8 +35,7 @@ export function RefundDecision({ id }: { id: string }) {
           </>
         )}
       </div>
-      {state?.error ? <p role="alert" className="text-sm font-semibold text-danger">{state.error}</p> : null}
-      {state?.message ? <p role="status" className="text-sm font-semibold text-success">{state.message}</p> : null}
+      {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
     </form>
   );
 }
