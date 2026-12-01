@@ -63,6 +63,11 @@ select t_as(:s2); select save_student_profile(null, null, 100::smallint, null, n
 select t_as(:s3); select save_student_profile(null, null, 100::smallint, null, null, false, null, false); select submit_verification('FUT/003');
 select t_eq($$select count(*)::text from profiles$$, '1', 'student sees only own profile');
 select t_eq($$select count(*)::text from students$$, '1', 'student sees only own student row');
+select t_as(:s1);
+insert into storage.objects (bucket_id, name) values ('student-photos', :s1 || '/profile');
+select t_eq($$select count(*)::text from storage.objects where bucket_id = 'student-photos'$$, '1', 'student can read own photo path before profile update');
+select t_as(:s2);
+select t_eq($$select count(*)::text from storage.objects where bucket_id = 'student-photos'$$, '0', 'student cannot read another student photo path');
 
 select t_as(:admin);
 select review_verification('a0000000-0000-0000-0000-000000000002', true);

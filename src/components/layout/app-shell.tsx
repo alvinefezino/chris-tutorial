@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen, CalendarCheck, CalendarDays, CalendarRange, ClipboardList, ClipboardCheck,
-  CreditCard, GraduationCap, IdCard, LayoutDashboard, Library, Package, Receipt,
+  CreditCard, GraduationCap, IdCard, LayoutDashboard, Library, Package,
   RotateCcw, ShieldCheck, UserCog, Users, Globe, UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ export type NavIcon =
   | "overview" | "subjects" | "sessions" | "finance" | "attendance" | "id" | "verification" | "profile"
   | "exams" | "results"
   | "tutor" | "students" | "approvals" | "tutors" | "team" | "admin-sessions"
-  | "packages" | "payments" | "refunds" | "manage-subjects" | "windows" | "website";
+  | "packages" | "refunds" | "manage-subjects" | "windows" | "website";
 
 export type NavItem = { href: string; label: string; icon: NavIcon };
 
@@ -40,7 +40,6 @@ const iconMap: Record<NavIcon, LucideIcon> = {
   team: Users,
   "admin-sessions": ClipboardList,
   packages: Package,
-  payments: Receipt,
   refunds: RotateCcw,
   "manage-subjects": Library,
   windows: CalendarRange,

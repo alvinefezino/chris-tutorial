@@ -50,7 +50,7 @@ Legend: done and built, tested = automated test exists, config = needs your acco
 - Pending-payment cleanup: staff can mark bank transfers older than 24 hours as not completed: built
 - Admin pages: packages, payments with revenue total and filter, refunds and disputes: done
 - Public homepage shows available packages and prices from the database: done
-- Database tests: all 127 checks in `supabase/tests/flows.sql` pass on scratch Postgres 16, including eligibility, staff-confirmed transfers, private receipt access, refunds and RLS. Supabase deployment still needs verification.
+- Database tests: all 129 checks in `supabase/tests/flows.sql` pass on scratch Postgres 18, including student photo upsert access, eligibility, staff-confirmed transfers, private receipt access, refunds and RLS. Supabase deployment still needs verification.
 - Unit tests: price rules, receipt generation, and other application helpers.
 
 ## Public tutors page (this release)

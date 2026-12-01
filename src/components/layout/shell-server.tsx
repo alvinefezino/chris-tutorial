@@ -50,7 +50,6 @@ export async function PortalShell({ children }: { children: React.ReactNode }) {
     }
     if (canBilling) {
       items.push({ href: "/admin/packages", label: "Packages", icon: "packages" });
-      items.push({ href: "/admin/payments", label: "Payments", icon: "payments" });
     }
     if (canRefunds) items.push({ href: "/admin/refunds", label: "Refunds", icon: "refunds" });
     if (canSubjects) {
