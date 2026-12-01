@@ -1,0 +1,23 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/montserrat";
+import { ThemeProvider } from "next-themes";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "Chris Tutorial", template: "%s | Chris Tutorial" },
+  description: "Tutorial registration, schedules, attendance, exams and results for FUTES Iyin-Ekiti students.",
+};
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className="font-sans antialiased">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

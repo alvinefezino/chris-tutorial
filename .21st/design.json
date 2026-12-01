@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "project": {
+    "name": "futes-tutorial-portal",
+    "productType": null,
+    "stack": [
+      "nextjs",
+      "react",
+      "tailwind-v4"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/app/globals.css"
+    ],
+    "components": [
+      "src/components/ui"
+    ],
+    "assets": [],
+    "instructions": [
+      "AGENTS.md"
+    ]
+  },
+  "design": {
+    "colorMode": "light-and-dark",
+    "colors": {
+      "--background": {
+        "value": "#0A1220",
+        "source": "src/app/globals.css"
+      },
+      "--border": {
+        "value": "#25364F",
+        "source": "src/app/globals.css"
+      },
+      "--foreground": {
+        "value": "#E6EDF7",
+        "source": "src/app/globals.css"
+      },
+      "--muted": {
+        "value": "#A3B2C7",
+        "source": "src/app/globals.css"
+      },
+      "--accent": {
+        "value": "#5B8DEF",
+        "source": "src/app/globals.css"
+      },
+      "--accent-hover": {
+        "value": "#7AA2F3",
+        "source": "src/app/globals.css"
+      },
+      "--accent-foreground": {
+        "value": "#0A1220",
+        "source": "src/app/globals.css"
+      },
+      "--ring": {
+        "value": "#7AA2F3",
+        "source": "src/app/globals.css"
+      },
+      "--color-background": {
+        "value": "var(--background)",
+        "source": "src/app/globals.css"
+      },
+      "--color-surface": {
+        "value": "var(--surface)",
+        "source": "src/app/globals.css"
+      },
+      "--color-surface-raised": {
+        "value": "var(--surface-raised)",
+        "source": "src/app/globals.css"
+      },
+      "--color-border": {
+        "value": "var(--border)",
+        "source": "src/app/globals.css"
+      },
+      "--color-foreground": {
+        "value": "var(--foreground)",
+        "source": "src/app/globals.css"
+      },
+      "--color-muted": {
+        "value": "var(--muted)",
+        "source": "src/app/globals.css"
+      },
+      "--color-accent": {
+        "value": "var(--accent)",
+        "source": "src/app/globals.css"
+      },
+      "--color-accent-hover": {
+        "value": "var(--accent-hover)",
+        "source": "src/app/globals.css"
+      },
+      "--color-accent-foreground": {
+        "value": "var(--accent-foreground)",
+        "source": "src/app/globals.css"
+      },
+      "--color-navy": {
+        "value": "var(--navy)",
+        "source": "src/app/globals.css"
+      },
+      "--color-success": {
+        "value": "var(--success)",
+        "source": "src/app/globals.css"
+      },
+      "--color-success-bg": {
+        "value": "var(--success-bg)",
+        "source": "src/app/globals.css"
+      },
+      "--color-warning": {
+        "value": "var(--warning)",
+        "source": "src/app/globals.css"
+      },
+      "--color-warning-bg": {
+        "value": "var(--warning-bg)",
+        "source": "src/app/globals.css"
+      },
+      "--color-danger": {
+        "value": "var(--danger)",
+        "source": "src/app/globals.css"
+      },
+      "--color-danger-bg": {
+        "value": "var(--danger-bg)",
+        "source": "src/app/globals.css"
+      }
+    },
+    "typography": {
+      "--font-sans": {
+        "value": "\"Montserrat Variable\", ui-sans-serif, system-ui, \"Segoe UI\", sans-serif",
+        "source": "src/app/globals.css"
+      }
+    },
+    "spacing": {},
+    "radius": {
+      "--radius": {
+        "value": "12px",
+        "source": "src/app/globals.css"
+      },
+      "--radius-sm": {
+        "value": "8px",
+        "source": "src/app/globals.css"
+      },
+      "--radius-card": {
+        "value": "var(--radius)",
+        "source": "src/app/globals.css"
+      },
+      "--radius-control": {
+        "value": "var(--radius-sm)",
+        "source": "src/app/globals.css"
+      }
+    },
+    "shadows": {
+      "--shadow-card": {
+        "value": "var(--elev-card)",
+        "source": "src/app/globals.css"
+      }
+    },
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [
+      "button",
+      "card",
+      "field",
+      "status-badge"
+    ],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": [],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "src/components/ui"
+    },
+    {
+      "fact": "design.colorMode:light-and-dark",
+      "source": "src/app/globals.css"
+    },
+    {
+      "fact": "design.tokens",
+      "source": "src/app/globals.css"
+    },
+    {
+      "fact": "project.instructions",
+      "source": "AGENTS.md"
+    },
+    {
+      "fact": "project.stack:nextjs",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:tailwind-v4",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-11-22T14:27:32.809Z"
+}

@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { AuthForm } from "../auth-form";
+import { login, signInWithGoogle } from "../actions";
+import { Button } from "@/components/ui/button";
+import { safeNext } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Sign in" };
+
+const errors: Record<string, string> = {
+  auth_callback: "That verification link is invalid or expired. Sign in, or request a new link.",
+  oauth: "Google sign-in could not start. Try again or use your email.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}) {
+  const { next, error } = await searchParams;
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Sign in</h1>
+        <p className="mt-1 text-muted">Use the email you registered with.</p>
+      </div>
+      {error && errors[error] ? (
+        <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">
+          {errors[error]}
+        </p>
+      ) : null}
+      <AuthForm mode="login" action={login} next={next ? safeNext(next) : undefined} />
+      <form action={signInWithGoogle}>
+        <Button type="submit" variant="secondary" className="w-full">
+          Continue with Google
+        </Button>
+      </form>
+      <p className="text-sm text-muted">
+        New student?{" "}
+        <Link href="/register" className="font-semibold text-accent underline underline-offset-4">
+          Create an account
+        </Link>
+      </p>
+    </div>
+  );
+}

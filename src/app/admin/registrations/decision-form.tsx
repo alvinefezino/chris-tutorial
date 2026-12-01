@@ -1,0 +1,37 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { decideRegistration } from "./actions";
+
+export function DecisionForm({ id }: { id: string }) {
+  const [state, action, pending] = useActionState(decideRegistration, undefined);
+  const [rejecting, setRejecting] = useState(false);
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="id" value={id} />
+      {rejecting ? (
+        <div className="space-y-1.5">
+          <label htmlFor={`reason-${id}`} className="block text-sm font-semibold">Reason for rejection</label>
+          <textarea id={`reason-${id}`} name="reason" rows={2} maxLength={500} required
+            className="w-full rounded-control border border-border bg-surface px-3 py-2 text-base" />
+        </div>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        {rejecting ? (
+          <>
+            <Button type="submit" name="decision" value="reject" variant="danger" disabled={pending}>Confirm rejection</Button>
+            <Button type="button" variant="secondary" onClick={() => setRejecting(false)}>Cancel</Button>
+          </>
+        ) : (
+          <>
+            <Button type="submit" name="decision" value="approve" disabled={pending}>Approve</Button>
+            <Button type="button" variant="secondary" onClick={() => setRejecting(true)}>Reject</Button>
+          </>
+        )}
+      </div>
+      {state?.error ? <p role="alert" className="text-sm font-semibold text-danger">{state.error}</p> : null}
+      {state?.message ? <p role="status" className="text-sm font-semibold text-success">{state.message}</p> : null}
+    </form>
+  );
+}
