@@ -33,17 +33,24 @@ insert into auth.users (id, email, raw_user_meta_data) values
  ('a0000000-0000-0000-0000-000000000002','stu1@x.com','{"full_name":"Student One"}'),
  ('a0000000-0000-0000-0000-000000000003','stu2@x.com','{"full_name":"Student Two"}'),
  ('a0000000-0000-0000-0000-000000000004','tutor@x.com','{"full_name":"Tutor One"}'),
- ('a0000000-0000-0000-0000-000000000005','stu3@x.com','{"full_name":"Student Three"}');
+ ('a0000000-0000-0000-0000-000000000005','stu3@x.com','{"full_name":"Student Three"}'),
+ ('a0000000-0000-0000-0000-000000000006','reviewer@x.com','{"full_name":"Verification Reviewer"}');
 insert into user_roles (user_id, role_id)
 select 'a0000000-0000-0000-0000-000000000001', id from roles where key = 'super_admin';
+insert into roles (key, name) values ('verification_reviewer_test', 'Verification Reviewer Test');
+insert into role_permissions (role_id, permission_key)
+select r.id, 'verification.review' from roles r where r.key = 'verification_reviewer_test';
+insert into user_roles (user_id, role_id)
+select 'a0000000-0000-0000-0000-000000000006', id from roles where key = 'verification_reviewer_test';
 
-select t_eq($$select count(*)::text from students$$, '5', 'signup trigger created 5 student rows');
+select t_eq($$select count(*)::text from students$$, '6', 'signup trigger created 6 student rows');
 
 \set admin '''a0000000-0000-0000-0000-000000000001'''
 \set s1 '''a0000000-0000-0000-0000-000000000002'''
 \set s2 '''a0000000-0000-0000-0000-000000000003'''
 \set tutor '''a0000000-0000-0000-0000-000000000004'''
 \set s3 '''a0000000-0000-0000-0000-000000000005'''
+\set reviewer '''a0000000-0000-0000-0000-000000000006'''
 
 -- verification ---------------------------------------------------------------
 set role authenticated;
@@ -59,10 +66,16 @@ select save_student_profile(null, null, 100::smallint, 'Sci', 'Bio', false, null
 select submit_verification('fut/001');
 select t_eq($$select verification_status::text from students where user_id=auth.uid()$$, 'pending_verification', 'submit moves to pending');
 select t_err($$select review_verification(auth.uid(), true)$$, 'forbidden', 'student cannot review own verification');
+select t_err($$select * from list_verification_queue()$$, 'forbidden', 'student cannot view verification queue');
 select t_as(:s2); select save_student_profile(null, null, 100::smallint, null, null, false, null, false); select submit_verification('FUT/002');
 select t_as(:s3); select save_student_profile(null, null, 100::smallint, null, null, false, null, false); select submit_verification('FUT/003');
 select t_eq($$select count(*)::text from profiles$$, '1', 'student sees only own profile');
 select t_eq($$select count(*)::text from students$$, '1', 'student sees only own student row');
+select t_as(:reviewer);
+select t_eq($$select count(*)::text from students where verification_status = 'pending_verification'$$, '0', 'verification-only reviewer cannot directly read student records');
+select t_eq($$select count(*)::text from profiles$$, '1', 'verification-only reviewer cannot read unrelated profiles');
+select t_eq($$select count(*)::text from list_verification_queue()$$, '3', 'verification-only reviewer can see pending queue through scoped function');
+select t_eq($$select email from list_verification_queue() where user_id='a0000000-0000-0000-0000-000000000002'$$, 'stu1@x.com', 'verification queue includes submitted student contact');
 select t_as(:s1);
 insert into storage.objects (bucket_id, name) values ('student-photos', :s1 || '/profile');
 select t_eq($$select count(*)::text from storage.objects where bucket_id = 'student-photos'$$, '1', 'student can read own photo path before profile update');
