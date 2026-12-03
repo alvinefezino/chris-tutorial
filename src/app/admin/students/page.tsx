@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
+import { FeedbackAlert } from "@/components/ui/alert";
 import { StatusBadge, type VerificationStatus } from "@/components/ui/status-badge";
 import { buttonClass } from "@/components/ui/button";
 
@@ -17,7 +18,9 @@ type Row = {
   level: number | null;
   is_carryover: boolean;
   verification_status: VerificationStatus;
-  profiles: { full_name: string | null; email: string } | { full_name: string | null; email: string }[] | null;
+  full_name: string | null;
+  email: string;
+  total_count: number;
 };
 
 export default async function StudentsPage({
@@ -33,16 +36,14 @@ export default async function StudentsPage({
   const q = (sp.q ?? "").replace(/[^\w@.\- /]/g, "").trim().slice(0, 60);
 
   const supabase = await createClient();
-  let query = supabase
-    .from("students")
-    .select("user_id, matric_no, level, is_carryover, verification_status, profiles!inner(full_name, email)", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range((page - 1) * PAGE, page * PAGE - 1);
-  if (status) query = query.eq("verification_status", status);
-  if (q) query = query.or(`matric_no.ilike.%${q}%`).or(`full_name.ilike.%${q}%,email.ilike.%${q}%`, { referencedTable: "profiles" });
-
-  const { data, count } = await query;
-  const rows = (data ?? []) as unknown as Row[];
+  const { data, error } = await supabase.rpc("list_admin_students", {
+    p_query: q || null,
+    p_status: status ?? null,
+    p_limit: PAGE,
+    p_offset: (page - 1) * PAGE,
+  });
+  const rows = (data ?? []) as Row[];
+  const count = rows[0]?.total_count ?? 0;
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
   const href = (p: number) => `/admin/students?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), page: String(p) })}`;
 
@@ -70,9 +71,15 @@ export default async function StudentsPage({
         <button type="submit" className={buttonClass("primary")}>Search</button>
       </form>
 
+      {error ? (
+        <FeedbackAlert heading="Student records could not be loaded">
+          Refresh the page or contact an administrator if this continues.
+        </FeedbackAlert>
+      ) : null}
+
       <p className="text-sm text-muted" aria-live="polite">{count ?? 0} students</p>
 
-      {rows.length === 0 ? (
+      {error ? null : rows.length === 0 ? (
         <Card><p className="font-semibold">No students match.</p><p className="mt-1 text-muted">Change the search or status filter.</p></Card>
       ) : (
         <div className="overflow-x-auto rounded-card border border-border bg-surface">
@@ -87,14 +94,13 @@ export default async function StudentsPage({
             </thead>
             <tbody>
               {rows.map((r) => {
-                const p = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
                 return (
                   <tr key={r.user_id} className="border-b border-border last:border-0 hover:bg-background">
                     <td className="px-4 py-3">
                       <Link href={`/admin/students/${r.user_id}`} className="font-semibold text-accent underline underline-offset-4">
-                        {p?.full_name ?? p?.email}
+                        {r.full_name ?? r.email}
                       </Link>
-                      <div className="break-all text-muted">{p?.email}</div>
+                      <div className="break-all text-muted">{r.email}</div>
                     </td>
                     <td className="px-4 py-3 break-all">{r.matric_no ?? "None"}</td>
                     <td className="px-4 py-3">{r.is_carryover ? "Carryover" : r.level ? `${r.level}-level` : "Not set"}</td>
