@@ -26,6 +26,7 @@ export async function PortalShell({ children }: { children: React.ReactNode }) {
     items.push({ href: "/dashboard/attendance", label: "Attendance", icon: "attendance" });
     items.push({ href: "/dashboard/exams", label: "Exam Terminal", icon: "exams" });
     items.push({ href: "/dashboard/results", label: "Results", icon: "results" });
+    items.push({ href: "/dashboard/gpa", label: "GPA Calculator", icon: "gpa" });
     items.push({ href: "/dashboard/profile", label: "My profile", icon: "profile" });
     items.push({ href: "/dashboard/id", label: "ID card", icon: "id" });
     items.push({ href: "/dashboard/verification", label: "Verification", icon: "verification" });

@@ -24,16 +24,16 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: {
-      data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
-    },
+    options: { data: { full_name: parsed.data.fullName } },
   });
   if (error) return { error: "We could not create the account. Check your details and try again." };
-  return { message: "Account created. Open the verification link we emailed you, then sign in." };
+  if (!data.session) {
+    return { error: "Email confirmation is still enabled for this Supabase project. Ask an administrator to turn it off, then try again." };
+  }
+  redirect("/dashboard");
 }
 
 export async function login(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -42,7 +42,7 @@ export async function login(_: ActionState, formData: FormData): Promise<ActionS
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: "Email or password is incorrect, or the email is not verified yet." };
+  if (error) return { error: "Email or password is incorrect." };
 
   redirect(safeNext(String(formData.get("next") ?? "")));
 }

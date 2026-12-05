@@ -88,6 +88,7 @@ export async function submitManualPayment(_: ActionState, formData: FormData): P
   }
 
   revalidatePath("/dashboard/finance");
+  revalidatePath("/dashboard", "page");
   revalidatePath(`/dashboard/finance/transfer/${paymentId.data}`);
   return { message: "Transfer details submitted. Staff will review the receipt before activating your subscription." };
 }

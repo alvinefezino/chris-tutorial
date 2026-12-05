@@ -11,7 +11,7 @@ export default function RegisterPage() {
       <div>
         <h1 className="text-2xl font-bold">Create your account</h1>
         <p className="mt-1 text-muted">
-          After you confirm your email, submit your matriculation number. Staff then verify you as a student.
+          Create an account and continue directly to student verification. Email confirmation is not required.
         </p>
       </div>
       <AuthForm mode="register" action={register} />

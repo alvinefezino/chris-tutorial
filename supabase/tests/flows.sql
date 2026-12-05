@@ -184,9 +184,12 @@ select t_as(:admin);
 insert into settings (key, value, description) values
   ('bank_transfer.bank_name', to_jsonb('Test Bank'::text), 'test'),
   ('bank_transfer.account_name', to_jsonb('Chris Tutorial'::text), 'test'),
-  ('bank_transfer.account_number', to_jsonb('0123456789'::text), 'test')
+  ('bank_transfer.account_number', to_jsonb('0123456789'::text), 'test'),
+  ('whatsapp.group_link', to_jsonb('https://chat.whatsapp.com/test-invite'::text), 'test')
 on conflict (key) do update set value = excluded.value;
 select t_as(:s1);
+select t_eq($$select count(*)::text from settings where key='whatsapp.group_link'$$, '0', 'student cannot read the stored WhatsApp invite directly');
+select t_eq($$select coalesce(student_whatsapp_group_link(), 'not available')$$, 'not available', 'student without a submitted fee receipt cannot get the WhatsApp invite');
 select t_err('select book_session(''' || :'sid' || ''')', 'subscription required', 'booking needs an active subscription');
 select t_err($$select * from initialize_checkout('$$ || :'pk_math' || $$')$$, 'permission denied', 'legacy checkout function is unavailable');
 select t_err('select * from initialize_bank_transfer_checkout(''' || :'pk_phy' || ''')', 'not registered', 'cannot buy a subject you are not registered for');
@@ -215,9 +218,11 @@ select submit_manual_payment(:'pid2', 'BANK-REF-TEST-02', :s1 || '/' || :'pid2' 
 select t_err('select confirm_manual_payment(''' || :'manual_submission' || ''')', 'forbidden', 'student cannot confirm a bank transfer');
 select t_eq($$select count(*)::text from manual_payment_submissions$$, '1', 'student can view own transfer submission');
 select t_eq($$select count(*)::text from storage.objects where bucket_id = 'payment-proofs'$$, '1', 'student can view own transfer proof');
+select t_eq($$select student_whatsapp_group_link()$$, 'https://chat.whatsapp.com/test-invite', 'student with submitted fee receipt can get the WhatsApp invite');
 select t_as(:s2);
 select t_eq($$select count(*)::text from manual_payment_submissions$$, '0', 'other students cannot view transfer submissions');
 select t_eq($$select count(*)::text from storage.objects where bucket_id = 'payment-proofs'$$, '0', 'other students cannot view transfer proofs');
+select t_eq($$select coalesce(student_whatsapp_group_link(), 'not available')$$, 'not available', 'student without a receipt cannot get another student group invite');
 select t_as(:admin);
 select confirm_manual_payment(:'manual_submission');
 select t_eq('select status::text from payments where id = ''' || :'pid2' || '''', 'succeeded', 'staff confirmation marks the transfer paid');

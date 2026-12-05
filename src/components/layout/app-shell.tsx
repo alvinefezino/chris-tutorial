@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   CalendarDays,
   CalendarRange,
+  Calculator,
   ClipboardList,
   ClipboardCheck,
   CreditCard,
@@ -34,6 +35,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export type NavIcon =
   | "overview" | "subjects" | "sessions" | "finance" | "attendance" | "id" | "verification" | "profile"
   | "exams" | "results"
+  | "gpa"
   | "tutor" | "students" | "approvals" | "tutors" | "team" | "admin-sessions"
   | "packages" | "refunds" | "manage-subjects" | "windows" | "website";
 
@@ -50,6 +52,7 @@ const iconMap: Record<NavIcon, LucideIcon> = {
   profile: UserRound,
   exams: ClipboardCheck,
   results: ClipboardList,
+  gpa: Calculator,
   tutor: GraduationCap,
   students: Users,
   approvals: ClipboardList,

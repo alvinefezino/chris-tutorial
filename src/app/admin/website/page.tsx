@@ -5,14 +5,21 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { ActionForm } from "@/components/action-form";
 import { saveWebsiteContent } from "./actions";
+import { saveWhatsAppGroupLink } from "./whatsapp-actions";
+import { getWhatsAppGroupUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Website content" };
 
 export default async function AdminWebsitePage() {
   await requirePermission("admin.actions");
   const supabase = await createClient();
-  const { data } = await supabase.rpc("public_site_content");
+  const [{ data, error: contentError }, { data: groupSetting, error: groupError }] = await Promise.all([
+    supabase.rpc("public_site_content"),
+    supabase.from("settings").select("value").eq("key", "whatsapp.group_link").maybeSingle(),
+  ]);
+  if (contentError || groupError) throw new Error("Website settings could not be loaded.");
   const content = (data ?? {}) as Record<string, unknown>;
+  const groupLink = getWhatsAppGroupUrl(groupSetting?.value);
   const getText = (key: string) => typeof content[key] === "string" ? content[key] as string : "";
   const getSteps = () => Array.isArray(content["public_site.how_steps"])
     ? (content["public_site.how_steps"] as string[]).join("\n")
@@ -49,6 +56,28 @@ export default async function AdminWebsitePage() {
             <label htmlFor="support_text" className="block text-sm font-semibold">Support description</label>
             <textarea id="support_text" name="support_text" rows={3} maxLength={500} defaultValue={getText("public_site.support_text")} className="w-full rounded-control border border-border bg-surface px-3 py-2 text-base" />
           </div>
+        </ActionForm>
+      </Card>
+
+      <Card className="space-y-3">
+        <div>
+          <h2 className="text-lg font-semibold">Student WhatsApp group</h2>
+          <p className="mt-1 text-sm text-muted">
+            Students can see this invite on their dashboard after submitting a fee receipt. Leave it blank to remove the invite.
+          </p>
+        </div>
+        <ActionForm action={saveWhatsAppGroupLink} submitLabel="Save WhatsApp group link" pendingLabel="Saving...">
+          <Field
+            label="WhatsApp group invite link"
+            id="whatsapp_group_link"
+            name="whatsapp_group_link"
+            type="url"
+            inputMode="url"
+            placeholder="https://chat.whatsapp.com/..."
+            defaultValue={groupLink ?? ""}
+            hint="Only secure chat.whatsapp.com invite links are accepted."
+            maxLength={300}
+          />
         </ActionForm>
       </Card>
     </div>

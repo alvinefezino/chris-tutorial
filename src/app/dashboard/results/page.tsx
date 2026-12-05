@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/card";
+import Link from "next/link";
 import { getRoles, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,6 +29,9 @@ export default async function StudentResultsPage() {
       <header>
         <h1 className="text-2xl font-bold">Results</h1>
         <p className="mt-1 text-muted">Only results published by the exam team are shown.</p>
+        <Link href="/dashboard/gpa" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent-hover">
+          Estimate GPA / CGPA
+        </Link>
       </header>
       {resultRows.length === 0 ? (
         <Card><p className="text-muted">You do not have any published results yet.</p></Card>

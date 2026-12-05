@@ -179,6 +179,11 @@
       "decision": "Use token-based inline alerts, dismissible toast notifications, and confirmation dialogs for destructive actions.",
       "reason": "Make important feedback and irreversible actions clear and consistent across the portal.",
       "source": "User request"
+    },
+    {
+      "decision": "Present GPA and CGPA calculated from tutorial exam scores as estimates, with student-entered credit units and semester labels.",
+      "reason": "The portal has no official course credits or semester records, so derived scores must not be presented as transcript data.",
+      "source": "User confirmation"
     }
   ],
   "evidence": [

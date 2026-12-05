@@ -5,18 +5,32 @@ import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { StatusBadge, type VerificationStatus } from "@/components/ui/status-badge";
 import { buttonClass } from "@/components/ui/button";
+import { getWhatsAppGroupUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function DashboardPage() {
   const user = await requireUser();
   const supabase = await createClient();
-  const [{ data: profile }, { data: student }] = await Promise.all([
+  const [{ data: profile }, { data: student }, { data: receiptSubmission, error: submissionError }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("students").select("verification_status, matric_no, verification_reason").eq("user_id", user.id).maybeSingle(),
+    supabase.from("manual_payment_submissions")
+      .select("id")
+      .eq("student_id", user.id)
+      .in("status", ["submitted", "confirmed"])
+      .limit(1)
+      .maybeSingle(),
   ]);
+  if (submissionError) throw new Error("Your fee receipt status could not be loaded.");
 
   const status = (student?.verification_status ?? "registered") as VerificationStatus;
+  let whatsappGroupLink: string | null = null;
+  if (receiptSubmission) {
+    const { data, error } = await supabase.rpc("student_whatsapp_group_link");
+    if (error) throw new Error("The student WhatsApp group link could not be loaded.");
+    whatsappGroupLink = getWhatsAppGroupUrl(data);
+  }
 
   return (
     <div className="space-y-6">
@@ -55,6 +69,27 @@ export default async function DashboardPage() {
           </Link>
         )}
       </Card>
+
+      {receiptSubmission ? (
+        <Card className="space-y-2 border-success/30">
+          <h2 className="text-lg font-semibold">Student WhatsApp group</h2>
+          {whatsappGroupLink ? (
+            <>
+              <p className="text-sm text-muted">Your fee receipt has been submitted. Join the student group for updates.</p>
+              <a
+                href={whatsappGroupLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClass("primary")}
+              >
+                Join WhatsApp group
+              </a>
+            </>
+          ) : (
+            <p className="text-sm text-muted">Your fee receipt is on file. The group invite is not available yet; contact an administrator.</p>
+          )}
+        </Card>
+      ) : null}
     </div>
   );
 }

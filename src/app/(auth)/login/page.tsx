@@ -10,7 +10,7 @@ import { safeNext } from "@/lib/utils";
 export const metadata: Metadata = { title: "Sign in" };
 
 const errors: Record<string, string> = {
-  auth_callback: "That verification link is invalid or expired. Sign in, or request a new link.",
+  auth_callback: "Sign-in could not be completed. Try again or contact support.",
   oauth: "Google sign-in could not start. Try again or use your email.",
 };
 

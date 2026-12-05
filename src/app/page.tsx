@@ -48,7 +48,7 @@ export default async function Home() {
   const text = (key: string, fallback: string) => typeof content[key] === "string" ? content[key] as string : fallback;
   const steps = Array.isArray(content["public_site.how_steps"])
     ? content["public_site.how_steps"] as string[]
-    : ["Register and confirm your email.", "Submit your matriculation number for verification.", "Register your subjects and pick a package."];
+    : ["Create an account and sign in.", "Submit your matriculation number for verification.", "Register your subjects and pick a package."];
 
   return (
     <div className="min-h-dvh">

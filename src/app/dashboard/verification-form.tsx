@@ -42,10 +42,10 @@ export function VerificationForm({
       <Field label="Department" id="department" autoComplete="off" defaultValue={department ?? ""} required />
       <Field label="Programme" id="programme" autoComplete="off" defaultValue={programme ?? ""} required />
       <Field
-        label="Matriculation number"
+        label="Matriculation/JAMB Reg No."
         id="matric"
         autoComplete="off"
-        hint="Enter it exactly as it appears on your admission letter."
+        hint="Enter your matriculation or JAMB registration number."
         required
       />
       <Button type="submit" disabled={pending}>
