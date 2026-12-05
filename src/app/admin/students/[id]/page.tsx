@@ -11,6 +11,7 @@ import { StatusBadge, type VerificationStatus } from "@/components/ui/status-bad
 import { formatLagos } from "@/lib/dates";
 import { grantExtension } from "../../registrations/actions";
 import { revokeIdTokens } from "./actions";
+import { setAccountActive } from "../../users/actions";
 
 export const metadata: Metadata = { title: "Student record" };
 
@@ -25,7 +26,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   const [{ data: s }, { data: regs }, canExtend, canWrite] = await Promise.all([
     supabase
       .from("students")
-      .select("user_id, matric_no, level, department, programme, is_carryover, verification_status, verification_reason, verified_at, profiles(full_name, email, phone, avatar_path)")
+      .select("user_id, matric_no, level, department, programme, is_carryover, verification_status, verification_reason, verified_at, profiles(full_name, email, phone, avatar_path, is_active)")
       .eq("user_id", id)
       .maybeSingle(),
     supabase
@@ -37,7 +38,8 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     hasPermission("records.write"),
   ]);
   if (!s) notFound();
-  const p = one(s.profiles as { full_name: string | null; email: string; phone: string | null; avatar_path: string | null } | { full_name: string | null; email: string; phone: string | null; avatar_path: string | null }[] | null);
+  const p = one(s.profiles as { full_name: string | null; email: string; phone: string | null; avatar_path: string | null; is_active: boolean } | { full_name: string | null; email: string; phone: string | null; avatar_path: string | null; is_active: boolean }[] | null);
+  const isActive = p?.is_active ?? true;
   let photoUrl: string | null = null;
   if (p?.avatar_path) {
     const { data } = await supabase.storage.from("student-photos").createSignedUrl(p.avatar_path, 60 * 60);
@@ -68,6 +70,31 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           {s.verification_reason ? <div><dt className="text-sm text-muted">Reason</dt><dd className="font-semibold">{s.verification_reason}</dd></div> : null}
         </dl>
       </Card>
+
+      {canWrite ? (
+        <Card className="space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">Account access</h2>
+            <p className="mt-1 text-sm text-muted">
+              This account is {isActive ? "active" : "deactivated"}. Deactivation blocks sign-in and portal permissions but retains student and payment history.
+            </p>
+          </div>
+          <ActionForm
+            action={setAccountActive}
+            submitLabel={isActive ? "Deactivate account" : "Reactivate account"}
+            pendingLabel={isActive ? "Deactivating..." : "Reactivating..."}
+            variant={isActive ? "danger" : "secondary"}
+            confirmation={isActive ? {
+              title: "Deactivate this student account?",
+              description: "The student will no longer be able to sign in. Their academic and payment history will be retained, and you can reactivate the account later.",
+              confirmLabel: "Deactivate account",
+            } : undefined}
+          >
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="active" value={isActive ? "false" : "true"} />
+          </ActionForm>
+        </Card>
+      ) : null}
 
       {canWrite && s.verification_status === "verified" ? (
         <Card className="space-y-2">

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requirePermission } from "@/lib/auth";
+import { hasPermission, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { FeedbackAlert } from "@/components/ui/alert";
 import { StatusBadge, type VerificationStatus } from "@/components/ui/status-badge";
+import { ActionForm } from "@/components/action-form";
 import { buttonClass } from "@/components/ui/button";
+import { setAccountActive } from "../users/actions";
 
 export const metadata: Metadata = { title: "Students" };
 
@@ -20,6 +22,7 @@ type Row = {
   verification_status: VerificationStatus;
   full_name: string | null;
   email: string;
+  is_active: boolean;
   total_count: number;
 };
 
@@ -36,12 +39,15 @@ export default async function StudentsPage({
   const q = (sp.q ?? "").replace(/[^\w@.\- /]/g, "").trim().slice(0, 60);
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("list_admin_students", {
-    p_query: q || null,
-    p_status: status ?? null,
-    p_limit: PAGE,
-    p_offset: (page - 1) * PAGE,
-  });
+  const [{ data, error }, canManageAccounts] = await Promise.all([
+    supabase.rpc("list_admin_students", {
+      p_query: q || null,
+      p_status: status ?? null,
+      p_limit: PAGE,
+      p_offset: (page - 1) * PAGE,
+    }),
+    hasPermission("records.write"),
+  ]);
   const rows = (data ?? []) as Row[];
   const count = rows[0]?.total_count ?? 0;
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
@@ -83,13 +89,14 @@ export default async function StudentsPage({
         <Card><p className="font-semibold">No students match.</p><p className="mt-1 text-muted">Change the search or status filter.</p></Card>
       ) : (
         <div className="overflow-x-auto rounded-card border border-border bg-surface">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="sticky top-0 bg-background">
               <tr className="border-b border-border">
                 <th scope="col" className="px-4 py-3 font-semibold">Name</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Matric number</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Type</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Account access</th>
               </tr>
             </thead>
             <tbody>
@@ -105,6 +112,28 @@ export default async function StudentsPage({
                     <td className="px-4 py-3 break-all">{r.matric_no ?? "None"}</td>
                     <td className="px-4 py-3">{r.is_carryover ? "Carryover" : r.level ? `${r.level}-level` : "Not set"}</td>
                     <td className="px-4 py-3"><StatusBadge status={r.verification_status} /></td>
+                    <td className="px-4 py-3">
+                      <p className={`font-semibold ${r.is_active ? "text-success" : "text-danger"}`}>
+                        {r.is_active ? "Active" : "Deactivated"}
+                      </p>
+                      {canManageAccounts ? (
+                        <ActionForm
+                          action={setAccountActive}
+                          submitLabel={r.is_active ? "Deactivate" : "Reactivate"}
+                          pendingLabel={r.is_active ? "Deactivating..." : "Reactivating..."}
+                          variant={r.is_active ? "danger" : "secondary"}
+                          className="mt-2"
+                          confirmation={r.is_active ? {
+                            title: `Deactivate ${r.full_name ?? r.email}?`,
+                            description: "This blocks sign-in but retains the student's academic and payment history. You can reactivate the account later.",
+                            confirmLabel: "Deactivate account",
+                          } : undefined}
+                        >
+                          <input type="hidden" name="id" value={r.user_id} />
+                          <input type="hidden" name="active" value={r.is_active ? "false" : "true"} />
+                        </ActionForm>
+                      ) : null}
+                    </td>
                   </tr>
                 );
               })}

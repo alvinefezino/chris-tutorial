@@ -5,12 +5,13 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { ActionForm } from "@/components/action-form";
 import { assignSubject, inviteTutor, makeTutor, removeTutor, saveTutorProfileAsAdmin, setTutorPublished, unassignSubject } from "./actions";
+import { setAccountActive } from "../users/actions";
 
 export const metadata: Metadata = { title: "Tutors" };
 
 type Tutor = {
   user_id: string; full_name: string | null; email: string; subject_ids: string[];
-  display_name: string | null; headline: string | null; bio: string | null; photo_path: string | null; published: boolean;
+  display_name: string | null; headline: string | null; bio: string | null; photo_path: string | null; published: boolean; is_active: boolean;
 };
 
 export default async function TutorsPage() {
@@ -70,10 +71,29 @@ export default async function TutorsPage() {
                 <div>
                   <p className="font-semibold break-words">{t.full_name ?? t.email}</p>
                   <p className="text-sm text-muted break-all">{t.email}</p>
+                  <p className={`mt-1 text-xs font-semibold ${t.is_active ? "text-success" : "text-danger"}`}>
+                    Account {t.is_active ? "active" : "deactivated"}
+                  </p>
                 </div>
-                <ActionForm action={removeTutor} submitLabel="Remove tutor role" variant="danger" pendingLabel="Removing...">
-                  <input type="hidden" name="id" value={t.user_id} />
-                </ActionForm>
+                <div className="flex flex-wrap gap-2">
+                  <ActionForm
+                    action={setAccountActive}
+                    submitLabel={t.is_active ? "Deactivate account" : "Reactivate account"}
+                    pendingLabel={t.is_active ? "Deactivating..." : "Reactivating..."}
+                    variant={t.is_active ? "danger" : "secondary"}
+                    confirmation={t.is_active ? {
+                      title: "Deactivate this tutor account?",
+                      description: "The tutor will no longer be able to sign in or access tutor features. Their profile, sessions, and payment history will be retained, and you can reactivate the account later.",
+                      confirmLabel: "Deactivate account",
+                    } : undefined}
+                  >
+                    <input type="hidden" name="id" value={t.user_id} />
+                    <input type="hidden" name="active" value={t.is_active ? "false" : "true"} />
+                  </ActionForm>
+                  <ActionForm action={removeTutor} submitLabel="Remove tutor role" variant="danger" pendingLabel="Removing...">
+                    <input type="hidden" name="id" value={t.user_id} />
+                  </ActionForm>
+                </div>
               </div>
 
               <div>

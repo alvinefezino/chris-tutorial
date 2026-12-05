@@ -77,6 +77,7 @@ select t_eq($$select count(*)::text from students where verification_status = 'p
 select t_eq($$select count(*)::text from profiles$$, '1', 'verification-only reviewer cannot read unrelated profiles');
 select t_eq($$select count(*)::text from list_verification_queue()$$, '3', 'verification-only reviewer can see pending queue through scoped function');
 select t_eq($$select email from list_verification_queue() where user_id='a0000000-0000-0000-0000-000000000002'$$, 'stu1@x.com', 'verification queue includes submitted student contact');
+select t_err('select set_account_active(''' || :'s1' || ''', false)', 'forbidden', 'verification-only reviewer cannot deactivate a student account');
 select t_as(:s1);
 insert into storage.objects (bucket_id, name) values ('student-photos', :s1 || '/profile');
 select t_eq($$select count(*)::text from storage.objects where bucket_id = 'student-photos'$$, '1', 'student can read own photo path before profile update');
@@ -89,6 +90,17 @@ select t_eq($$select count(*)::text from list_admin_students('stu2@x.com', null,
 select t_eq($$select count(*)::text from list_admin_students('FUT/003', null, 20, 0)$$, '1', 'admin search matches matriculation number');
 select t_eq($$select count(*)::text from list_admin_students(null, 'pending_verification', 20, 0)$$, '3', 'admin student search applies verification status');
 select t_eq($$select max(total_count)::text from list_admin_students(null, null, 20, 0)$$, '6', 'admin student search returns total count for pagination');
+select t_err('select set_account_active(''' || :'admin' || ''', false)', 'cannot manage own account', 'admin cannot deactivate their own account');
+select set_account_active(:s1, false);
+select t_eq($$select is_active::text from profiles where id = 'a0000000-0000-0000-0000-000000000002'$$, 'false', 'deactivation disables the student profile');
+select t_eq($$select is_active::text from list_admin_students('student one', null, 20, 0)$$, 'false', 'student listing reports deactivated accounts');
+select t_eq($$select count(*)::text from students where user_id = 'a0000000-0000-0000-0000-000000000002'$$, '1', 'deactivation retains the student record');
+select t_as(:s1);
+select t_eq($$select has_role('student')::text$$, 'false', 'deactivated student loses the student role');
+select t_as(:admin);
+select set_account_active(:s1, true);
+select t_eq($$select is_active::text from profiles where id = 'a0000000-0000-0000-0000-000000000002'$$, 'true', 'reactivation restores the student profile');
+select t_eq($$select is_active::text from list_admin_students('student one', null, 20, 0)$$, 'true', 'student listing reports reactivated accounts');
 select review_verification('a0000000-0000-0000-0000-000000000002', true);
 select review_verification('a0000000-0000-0000-0000-000000000003', true);
 select t_err($$select review_verification('a0000000-0000-0000-0000-000000000005', false)$$, 'reason required', 'rejection needs a reason');
@@ -375,6 +387,7 @@ select t_err($$select issue_id_token()$$, 'not verified', 'rejected student gets
 
 set role authenticated; select t_as(:admin);
 select t_eq($$select count(*)::text from list_tutors()$$, '1', 'staff can list tutors');
+select t_eq($$select is_active::text from list_tutors()$$, 'true', 'tutor listing exposes account access status');
 select t_as(:s1);
 select t_err($$select * from list_tutors()$$, 'forbidden', 'students cannot list tutors');
 reset role;
