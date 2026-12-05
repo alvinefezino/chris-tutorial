@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { safeNext } from "@/lib/utils";
+import { getSignupErrorMessage } from "@/lib/signup-error";
 
 export type ActionState = { error?: string; message?: string } | undefined;
 
@@ -29,7 +30,13 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
     password: parsed.data.password,
     options: { data: { full_name: parsed.data.fullName } },
   });
-  if (error) return { error: "We could not create the account. Check your details and try again." };
+  if (error) {
+    console.error("Supabase sign-up failed", {
+      code: error.code ?? "unknown",
+      status: error.status ?? null,
+    });
+    return { error: getSignupErrorMessage(error.code) };
+  }
   if (!data.session) {
     return { error: "Email confirmation is still enabled for this Supabase project. Ask an administrator to turn it off, then try again." };
   }
