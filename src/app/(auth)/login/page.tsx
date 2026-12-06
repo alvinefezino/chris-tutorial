@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "Sign in" };
 const errors: Record<string, string> = {
   auth_callback: "Sign-in could not be completed. Try again or contact support.",
   oauth: "Google sign-in could not start. Try again or use your email.",
+  role_lookup: "Sign-in completed, but account access could not be loaded. Refresh or contact an administrator.",
 };
 
 export default async function LoginPage({
@@ -34,6 +35,7 @@ export default async function LoginPage({
       ) : null}
       <AuthForm mode="login" action={login} next={next ? safeNext(next) : undefined} />
       <form action={signInWithGoogle}>
+        <input type="hidden" name="next" value={next ? safeNext(next) : ""} />
         <Button type="submit" variant="secondary" className="w-full">
           Continue with Google
         </Button>

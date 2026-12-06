@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { getPostLoginDestination } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "../actions";
 
@@ -23,5 +24,7 @@ export async function setPassword(_: ActionState, formData: FormData): Promise<A
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: "Your password could not be set. Try again or ask an administrator to resend the invitation." };
-  redirect("/dashboard");
+  const destination = await getPostLoginDestination(supabase, user.id);
+  if ("error" in destination) return { error: destination.error };
+  redirect(destination.destination);
 }

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { safeNext } from "@/lib/utils";
+import { getPostLoginDestination } from "@/lib/auth";
 import { getSignupErrorMessage } from "@/lib/signup-error";
 
 export type ActionState = { error?: string; message?: string } | undefined;
@@ -48,17 +49,23 @@ export async function login(_: ActionState, formData: FormData): Promise<ActionS
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: "Email or password is incorrect." };
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error || !data.user) return { error: "Email or password is incorrect." };
 
-  redirect(safeNext(String(formData.get("next") ?? "")));
+  const result = await getPostLoginDestination(supabase, data.user.id, String(formData.get("next") ?? ""));
+  if ("error" in result) return { error: result.error };
+  redirect(result.destination);
 }
 
-export async function signInWithGoogle() {
+export async function signInWithGoogle(formData: FormData) {
+  const next = safeNext(String(formData.get("next") ?? ""), "");
+  const callbackUrl = new URL("/auth/callback", env.NEXT_PUBLIC_SITE_URL);
+  if (next) callbackUrl.searchParams.set("next", next);
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/callback` },
+    options: { redirectTo: callbackUrl.toString() },
   });
   if (error || !data.url) redirect("/login?error=oauth");
   redirect(data.url);

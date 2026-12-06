@@ -6,5 +6,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireUser();
   const roles = await getRoles();
   if (!isStaff(roles)) redirect("/dashboard");
-  return <PortalShell>{children}</PortalShell>;
+  return <PortalShell mode="admin">{children}</PortalShell>;
 }
