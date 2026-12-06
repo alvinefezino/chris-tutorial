@@ -61,6 +61,14 @@ export default function Loading() {
           </div>
         </section>
       </main>
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-6" aria-hidden="true">
+          <Skeleton className="size-4" />
+          <Skeleton className="h-4 w-56 max-w-full" />
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+      </footer>
     </div>
   );
 }

@@ -31,11 +31,22 @@ export function PublicDirectorySkeleton({ team = false }: { team?: boolean }) {
                   <Skeleton className="h-4 w-1/2" />
                 </div>
               ) : null}
+              {!team ? (
+                <div className="flex flex-wrap gap-2" aria-hidden="true">
+                  <Skeleton className="h-7 w-24 rounded-full" />
+                  <Skeleton className="h-7 w-20 rounded-full" />
+                  <Skeleton className="h-7 w-28 rounded-full" />
+                </div>
+              ) : null}
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
             </li>
           ))}
         </ul>
+        <div className="mt-12 flex flex-wrap gap-3" aria-hidden="true">
+          <Skeleton className="h-11 w-44" />
+          <Skeleton className="h-11 w-48" />
+        </div>
       </main>
     </div>
   );

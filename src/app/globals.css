@@ -18,6 +18,7 @@
   --warning: #92400E;
   --warning-bg: #FEF3C7;
   --danger: #B91C1C;
+  --danger-foreground: #FFFFFF;
   --danger-bg: #FDECEC;
   --ring: #2563EB;
   --radius: 12px;
@@ -40,6 +41,7 @@
   --warning: #FBBF24;
   --warning-bg: #2E2410;
   --danger: #F87171;
+  --danger-foreground: #0A1220;
   --danger-bg: #2E1416;
   --ring: #7AA2F3;
   --elev-card: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -62,6 +64,7 @@
   --color-warning: var(--warning);
   --color-warning-bg: var(--warning-bg);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-danger-bg: var(--danger-bg);
   --radius-card: var(--radius);
   --radius-control: var(--radius-sm);
