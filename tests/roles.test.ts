@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getDefaultPostLoginDestination, isAdminAccount } from "@/lib/roles";
+import {
+  getDefaultPostLoginDestination,
+  getRoleAwarePostLoginDestination,
+  isAdminAccount,
+} from "@/lib/roles";
 
 describe("isAdminAccount", () => {
   it("recognizes all non-student, non-tutor staff roles", () => {
@@ -14,10 +18,20 @@ describe("isAdminAccount", () => {
     expect(isAdminAccount([])).toBe(false);
   });
 
-  it("sends staff roles to the admin workspace and other accounts to the dashboard", () => {
+  it("sends each account to the correct default workspace", () => {
     expect(getDefaultPostLoginDestination(["super_admin"])).toBe("/admin");
     expect(getDefaultPostLoginDestination(["records_officer"])).toBe("/admin");
     expect(getDefaultPostLoginDestination(["student"])).toBe("/dashboard");
-    expect(getDefaultPostLoginDestination(["tutor"])).toBe("/dashboard");
+    expect(getDefaultPostLoginDestination(["tutor"])).toBe("/tutor");
+    expect(getDefaultPostLoginDestination(["student", "tutor"])).toBe("/dashboard");
+  });
+
+  it("keeps requested destinations within the account's role areas", () => {
+    expect(getRoleAwarePostLoginDestination(["tutor"], "/admin/verification")).toBe("/tutor");
+    expect(getRoleAwarePostLoginDestination(["tutor"], "/admin?tab=verification")).toBe("/tutor");
+    expect(getRoleAwarePostLoginDestination(["tutor"], "/dashboard/profile")).toBe("/tutor");
+    expect(getRoleAwarePostLoginDestination(["student"], "/tutor/sessions")).toBe("/dashboard");
+    expect(getRoleAwarePostLoginDestination(["student", "tutor"], "/tutor/profile")).toBe("/tutor/profile");
+    expect(getRoleAwarePostLoginDestination(["super_admin"], "/admin/verification")).toBe("/admin/verification");
   });
 });

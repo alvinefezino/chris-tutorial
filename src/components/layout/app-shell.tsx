@@ -69,12 +69,14 @@ const iconMap: Record<NavIcon, LucideIcon> = {
 
 export function AppShell({
   items,
+  homeHref,
   userLabel,
   signOutAction,
   mode = "portal",
   children,
 }: {
   items: NavItem[];
+  homeHref: string;
   userLabel: string;
   signOutAction: () => Promise<void>;
   mode?: "portal" | "admin";
@@ -141,7 +143,7 @@ export function AppShell({
     <div className={cn("min-h-dvh lg:grid", mode === "admin" ? "lg:grid-cols-[280px_minmax(0,1fr)]" : "lg:grid-cols-[260px_minmax(0,1fr)]")}>
       <aside className="hidden border-r border-border bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:p-4">
         <div className="px-2 py-3">
-          <Brand href={mode === "admin" ? "/admin" : "/dashboard"} />
+          <Brand href={homeHref} />
           {mode === "admin" ? <p className="mt-1 px-0.5 text-xs font-medium text-muted">Staff workspace</p> : null}
         </div>
         <nav aria-label="Main" className="mt-4 flex-1 space-y-1">
@@ -171,7 +173,7 @@ export function AppShell({
                 {mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
               </button>
               <div className="min-w-0 lg:hidden">
-                <Brand href={mode === "admin" ? "/admin" : "/dashboard"} />
+                <Brand href={homeHref} />
               </div>
               {mode === "admin" ? (
                 <div className="hidden min-w-0 lg:block">

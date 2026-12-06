@@ -26,7 +26,12 @@ export async function PortalShell({
 
   const items: NavItem[] = mode === "admin"
     ? [{ href: "/admin", label: "Dashboard", icon: "overview", section: "Overview" }]
-    : [{ href: "/dashboard", label: "Overview", icon: "overview" }];
+    : [{
+        href: roles.includes("tutor") && !roles.includes("student") ? "/tutor" : "/dashboard",
+        label: roles.includes("tutor") && !roles.includes("student") ? "Tutor dashboard" : "Overview",
+        icon: "overview",
+      }];
+  const portalHome = roles.includes("tutor") && !roles.includes("student") ? "/tutor" : "/dashboard";
 
   if (mode === "admin") {
     if (canRecords) items.push({ href: "/admin/students", label: "Students", icon: "students", section: "Student operations" });
@@ -66,7 +71,7 @@ export async function PortalShell({
       items.push({ href: "/dashboard/verification", label: "Verification", icon: "verification" });
     }
     if (roles.includes("tutor") || roles.includes("super_admin")) {
-      items.push({ href: "/tutor", label: "Tutor", icon: "tutor" });
+      if (portalHome !== "/tutor") items.push({ href: "/tutor", label: "Tutor dashboard", icon: "tutor" });
     }
     if (isStaff(roles)) {
       if (canExams) items.push({ href: "/admin/exams", label: "Exams", icon: "exams" });
@@ -95,7 +100,7 @@ export async function PortalShell({
   }
 
   return (
-    <AppShell items={items} userLabel={user?.email ?? ""} signOutAction={signOut} mode={mode}>
+    <AppShell items={items} homeHref={mode === "admin" ? "/admin" : portalHome} userLabel={user?.email ?? ""} signOutAction={signOut} mode={mode}>
       {children}
     </AppShell>
   );

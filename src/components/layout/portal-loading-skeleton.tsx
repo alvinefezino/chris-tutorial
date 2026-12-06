@@ -84,16 +84,71 @@ function AdminSkeleton() {
 
 function TutorSkeleton() {
   return (
-    <>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-11 w-48 max-w-full" />
+    <div className="space-y-8">
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="space-y-2">
+          <Skeleton className="h-3 w-36" />
+          <Skeleton className="h-9 w-64 max-w-full" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 w-40" />
+          <Skeleton className="h-11 w-44" />
+        </div>
       </header>
-      <Card className="space-y-4">
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="h-4 w-full max-w-2xl" />
-        <div className="grid gap-3 sm:grid-cols-2" aria-hidden="true">
-          {Array.from({ length: 6 }, (_, index) => (
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+        {Array.from({ length: 3 }, (_, index) => (
+          <Card key={index} className="space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <Skeleton className="h-4 w-36 max-w-full" />
+              <Skeleton className="size-10 rounded-control" />
+            </div>
+            <Skeleton className="h-9 w-16" />
+            <Skeleton className="h-4 w-44 max-w-full" />
+          </Card>
+        ))}
+      </section>
+      <section className="grid gap-4 xl:grid-cols-2" aria-hidden="true">
+        {Array.from({ length: 2 }, (_, index) => (
+          <Card key={index} className="space-y-4">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-44" />
+              <Skeleton className="h-4 w-60 max-w-full" />
+            </div>
+            {Array.from({ length: 3 }, (_, row) => (
+              <div key={row} className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-40 max-w-full" />
+                  <Skeleton className="h-3 w-52 max-w-full" />
+                </div>
+                <Skeleton className="h-10 w-36 max-w-full" />
+              </div>
+            ))}
+          </Card>
+        ))}
+      </section>
+      <section className="space-y-3" aria-hidden="true">
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-4 w-64 max-w-full" />
+        </div>
+        {Array.from({ length: 3 }, (_, index) => (
+          <Card key={index} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-52 max-w-full" />
+              <Skeleton className="h-4 w-64 max-w-full" />
+            </div>
+            <Skeleton className="h-10 w-36" />
+          </Card>
+        ))}
+      </section>
+      <Card className="space-y-4" aria-hidden="true">
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-44" />
+          <Skeleton className="h-4 w-full max-w-2xl" />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {Array.from({ length: 8 }, (_, index) => (
             <div key={index} className="space-y-2">
               <Skeleton className="h-4 w-28" />
               <Skeleton className="h-11 w-full" />
@@ -102,17 +157,7 @@ function TutorSkeleton() {
         </div>
         <Skeleton className="h-11 w-40" />
       </Card>
-      <section className="space-y-3">
-        <Skeleton className="h-6 w-36" />
-        {Array.from({ length: 2 }, (_, index) => (
-          <Card key={index} className="space-y-3">
-            <Skeleton className="h-5 w-56 max-w-full" />
-            <Skeleton className="h-4 w-72 max-w-full" />
-            <Skeleton className="h-4 w-40 max-w-full" />
-          </Card>
-        ))}
-      </section>
-    </>
+    </div>
   );
 }
 
