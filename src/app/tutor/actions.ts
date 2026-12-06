@@ -4,8 +4,14 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { lagosInputToIso } from "@/lib/dates";
+import { getSafeMeetingUrl } from "@/lib/meeting-url";
 import { rpcMessage } from "@/lib/utils";
 import type { ActionState } from "@/app/(auth)/actions";
+
+const meetingUrlSchema = z.string().trim().refine(
+  (value) => getSafeMeetingUrl(value) !== null,
+  "Meeting links must be full HTTPS addresses.",
+);
 
 const schema = z.object({
   subject: z.uuid("Choose a subject."),
@@ -14,7 +20,7 @@ const schema = z.object({
   ends: z.string(),
   mode: z.enum(["physical", "online"]),
   venue: z.string().trim().max(120).optional(),
-  url: z.union([z.literal(""), z.url("Meeting links must be full web addresses.")]).optional(),
+  url: z.union([z.literal(""), meetingUrlSchema]).optional(),
   capacity: z.coerce.number().int().min(1, "Capacity must be at least 1.").max(2000),
 });
 
@@ -34,7 +40,7 @@ export async function proposeSession(_: ActionState, formData: FormData): Promis
     p_ends: ends,
     p_mode: d.mode,
     p_venue: d.venue || null,
-    p_url: d.url || null,
+    p_url: d.url ? getSafeMeetingUrl(d.url) : null,
     p_capacity: d.capacity,
     p_compulsory: formData.get("compulsory") === "on",
   });

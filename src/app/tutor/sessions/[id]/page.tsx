@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { ActionForm } from "@/components/action-form";
 import { formatLagos } from "@/lib/dates";
+import { getSafeMeetingUrl } from "@/lib/meeting-url";
 import { markAttendance, openCheckin } from "./actions";
 
 export const metadata: Metadata = { title: "Roster and attendance" };
@@ -26,6 +27,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     .eq("id", id)
     .maybeSingle();
   if (!session) notFound();
+  const meetingUrl = getSafeMeetingUrl(session.meeting_url);
 
   const [{ data: roster }, { data: code }] = await Promise.all([supabase.rpc("session_roster", { p_session: id }), supabase.rpc("get_checkin_code", { p_session: id })]);
   const rows = (roster ?? []) as Row[];
@@ -38,7 +40,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
       <div>
         <h1 className="text-2xl font-bold">{session.title}</h1>
         <p className="mt-1 text-muted">{formatLagos(session.starts_at)} to {formatLagos(session.ends_at)}</p>
-        <p className="text-muted">{session.mode === "physical" ? `In person, ${session.venue}` : session.meeting_url}</p>
+        <p className="text-muted">{session.mode === "physical" ? `In person, ${session.venue}` : meetingUrl ?? "Meeting link unavailable"}</p>
       </div>
 
       <Card className="space-y-3">

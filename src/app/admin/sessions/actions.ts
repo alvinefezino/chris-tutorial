@@ -4,12 +4,19 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { lagosInputToIso } from "@/lib/dates";
+import { getSafeMeetingUrl } from "@/lib/meeting-url";
 import { rpcMessage } from "@/lib/utils";
 import type { ActionState } from "@/app/(auth)/actions";
+
+const meetingUrlSchema = z.string().trim().refine(
+  (value) => getSafeMeetingUrl(value) !== null,
+  "Meeting links must be full HTTPS addresses.",
+);
 
 const errors = {
   forbidden: "You do not have permission.",
   conflict: "That clashes with another approved session for the same tutor or venue.",
+  "meeting URL must use HTTPS": "Meeting links must use HTTPS.",
   "venue required": "Enter a venue before approving a physical session.",
   "link required": "Enter a meeting link before approving an online session.",
   "already started": "This session has already started.",
@@ -25,7 +32,7 @@ const decideSchema = z.object({
   decision: z.enum(["approve", "reject"]),
   reason: z.string().trim().max(500).optional(),
   venue: z.string().trim().max(120).optional(),
-  url: z.union([z.literal(""), z.url()]).optional(),
+  url: z.union([z.literal(""), meetingUrlSchema]).optional(),
 });
 
 export async function decideSession(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -38,7 +45,7 @@ export async function decideSession(_: ActionState, formData: FormData): Promise
     p_approve: d.decision === "approve",
     p_reason: d.reason || null,
     p_venue: d.venue || null,
-    p_url: d.url || null,
+    p_url: d.url ? getSafeMeetingUrl(d.url) : null,
   });
   if (error) return { error: rpcMessage(error.message, errors, "The decision could not be saved.") };
   revalidatePath("/admin/sessions");
@@ -50,7 +57,7 @@ const rescheduleSchema = z.object({
   starts: z.string(),
   ends: z.string(),
   venue: z.string().trim().max(120).optional(),
-  url: z.union([z.literal(""), z.url()]).optional(),
+  url: z.union([z.literal(""), meetingUrlSchema]).optional(),
 });
 
 export async function rescheduleSession(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -65,7 +72,7 @@ export async function rescheduleSession(_: ActionState, formData: FormData): Pro
     p_starts: starts,
     p_ends: ends,
     p_venue: parsed.data.venue || null,
-    p_url: parsed.data.url || null,
+    p_url: parsed.data.url ? getSafeMeetingUrl(parsed.data.url) : null,
   });
   if (error) return { error: rpcMessage(error.message, errors, "The session could not be changed.") };
   revalidatePath("/admin/sessions");

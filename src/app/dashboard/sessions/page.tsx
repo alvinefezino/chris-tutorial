@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { ActionForm } from "@/components/action-form";
 import { formatLagos } from "@/lib/dates";
+import { getSafeMeetingUrl } from "@/lib/meeting-url";
 import { nowIso } from "@/lib/time";
 import { one } from "@/lib/utils";
 import { bookSession, cancelBooking, checkIn } from "./actions";
@@ -43,6 +44,7 @@ export default async function StudentSessionsPage() {
           {(sessions ?? []).map((s) => {
             const status = byId.get(s.id);
             const active = status === "booked" || status === "waitlisted";
+            const meetingUrl = getSafeMeetingUrl(s.meeting_url);
             return (
               <li key={s.id}>
                 <Card className="space-y-3">
@@ -54,9 +56,9 @@ export default async function StudentSessionsPage() {
                       {s.mode === "physical" ? `In person, ${s.venue}` : "Online"}. Capacity {s.capacity}.
                       {s.is_compulsory ? " Compulsory." : ""}
                     </p>
-                    {status === "booked" && s.mode === "online" && s.meeting_url ? (
+                    {status === "booked" && s.mode === "online" && meetingUrl ? (
                       <p className="text-sm break-all">
-                        Meeting link: <a className="font-semibold text-accent underline underline-offset-4" href={s.meeting_url} rel="noopener noreferrer" target="_blank">{s.meeting_url}</a>
+                        Meeting link: <a className="font-semibold text-accent underline underline-offset-4" href={meetingUrl} rel="noopener noreferrer" target="_blank">{meetingUrl}</a>
                       </p>
                     ) : null}
                   </div>

@@ -152,6 +152,7 @@ reset role;
 select t_eq($$select count(*)::text from students where user_id='a0000000-0000-0000-0000-000000000004'$$, '0', 'tutor has no student row');
 set role authenticated; select t_as(:tutor);
 select t_err($$select propose_session((select id from subjects where code='PHY'), 'x', now()+interval '1 day', now()+interval '2 days', 'physical', 'Hall A', null, 5, false)$$, 'not assigned', 'tutor limited to assigned subjects');
+select t_err($$select propose_session((select id from subjects where code='MTH'), 'Unsafe link', now()+interval '3 days', now()+interval '3 days 2 hours', 'online', null, 'javascript:alert(1)', 5, false)$$, 'meeting URL must use HTTPS', 'unsafe tutor meeting links are rejected');
 select propose_session((select id from subjects where code='MTH'), 'Algebra 1', now()+interval '1 day', now()+interval '1 day 2 hours', 'physical', null, null, 1, false);
 select propose_session((select id from subjects where code='MTH'), 'Algebra clash', now()+interval '1 day 1 hour', now()+interval '1 day 3 hours', 'online', null, 'https://meet.example/x', 5, false);
 select t_err($$update tutorial_sessions set status='approved'$$, 'permission denied', 'tutor cannot approve own session');
@@ -358,6 +359,14 @@ set role authenticated; select t_as(:tutor);
 select t_eq($$select count(*)::text from session_roster((select id from tutorial_sessions where title='Algebra 1'))$$, '1', 'tutor sees roster');
 select t_as(:s2);
 select t_err($$select * from session_roster((select id from tutorial_sessions where title='Algebra 1'))$$, 'forbidden', 'student cannot read roster');
+select t_as(:admin);
+select set_account_active(:tutor, false);
+select t_as(:tutor);
+select t_eq($$select count(*)::text from tutor_subjects$$, '0', 'deactivated tutor cannot read tutor subject assignments');
+select t_eq($$select count(*)::text from tutorial_sessions$$, '0', 'deactivated tutor cannot read session details');
+select t_err('select * from session_roster(''' || :'sid' || ''')', 'forbidden', 'deactivated tutor cannot read roster');
+select t_as(:admin);
+select set_account_active(:tutor, true);
 
 -- lockout after repeated wrong codes (fresh student, fresh session) -------------------------
 reset role;
