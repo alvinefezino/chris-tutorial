@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { z } from "zod";
 import { hasPermission, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
@@ -8,6 +9,7 @@ import { StatusBadge, type VerificationStatus } from "@/components/ui/status-bad
 import { ActionForm } from "@/components/action-form";
 import { buttonClass } from "@/components/ui/button";
 import { setAccountActive } from "../users/actions";
+import { StudentIdModal } from "./student-id-modal";
 
 export const metadata: Metadata = { title: "Students" };
 
@@ -29,7 +31,7 @@ type Row = {
 export default async function StudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; page?: string; student?: string }>;
 }) {
   await requirePermission("records.view");
   const sp = await searchParams;
@@ -37,6 +39,7 @@ export default async function StudentsPage({
   const status = STATUSES.find((s) => s === sp.status);
   // Strip characters that have meaning in PostgREST filter syntax.
   const q = (sp.q ?? "").replace(/[^\w@.\- /]/g, "").trim().slice(0, 60);
+  const selectedStudentId = sp.student && z.uuid().safeParse(sp.student).success ? sp.student : null;
 
   const supabase = await createClient();
   const [{ data, error }, canManageAccounts] = await Promise.all([
@@ -52,9 +55,56 @@ export default async function StudentsPage({
   const count = rows[0]?.total_count ?? 0;
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
   const href = (p: number) => `/admin/students?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), page: String(p) })}`;
+  const selectedStudentHref = (id: string) => `${href(page)}&student=${encodeURIComponent(id)}`;
+
+  let idCardStudent: {
+    userId: string;
+    fullName: string;
+    matricNo: string | null;
+    level: number | null;
+    isCarryover: boolean;
+    department: string | null;
+    programme: string | null;
+    verificationStatus: VerificationStatus;
+    photoUrl: string | null;
+  } | null = null;
+  let idCardError = false;
+
+  if (selectedStudentId) {
+    const { data: student, error: studentError } = await supabase
+      .from("students")
+      .select("user_id, matric_no, level, is_carryover, department, programme, verification_status, profiles(full_name, avatar_path)")
+      .eq("user_id", selectedStudentId)
+      .maybeSingle();
+
+    if (studentError || !student) {
+      idCardError = true;
+    } else {
+      const profile = Array.isArray(student.profiles) ? student.profiles[0] : student.profiles;
+      let photoUrl: string | null = null;
+      if (profile?.avatar_path) {
+        const { data: photo } = await supabase.storage.from("student-photos").createSignedUrl(profile.avatar_path, 60 * 60);
+        photoUrl = photo?.signedUrl ?? null;
+      }
+      idCardStudent = {
+        userId: student.user_id,
+        fullName: profile?.full_name ?? "Student",
+        matricNo: student.matric_no,
+        level: student.level,
+        isCarryover: student.is_carryover,
+        department: student.department,
+        programme: student.programme,
+        verificationStatus: student.verification_status,
+        photoUrl,
+      };
+    }
+  }
 
   return (
     <div className="space-y-6">
+      {selectedStudentId ? (
+        <StudentIdModal closeHref={href(page)} student={idCardStudent} error={idCardError} />
+      ) : null}
       <h1 className="text-2xl font-bold">Students</h1>
 
       <form className="flex flex-wrap items-end gap-3" role="search">
@@ -104,7 +154,12 @@ export default async function StudentsPage({
                 return (
                   <tr key={r.user_id} className="border-b border-border last:border-0 hover:bg-background">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/students/${r.user_id}`} className="font-semibold text-accent underline underline-offset-4">
+                      <Link
+                        href={selectedStudentHref(r.user_id)}
+                        scroll={false}
+                        aria-haspopup="dialog"
+                        className="font-semibold text-accent underline underline-offset-4"
+                      >
                         {r.full_name ?? r.email}
                       </Link>
                       <div className="break-all text-muted">{r.email}</div>
