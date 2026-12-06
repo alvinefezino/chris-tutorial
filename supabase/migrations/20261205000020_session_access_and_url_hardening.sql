@@ -52,5 +52,5 @@ begin
 end $$;
 
 create trigger tutorial_sessions_validate_meeting_url
-before insert or update on public.tutorial_sessions
+before insert or update of meeting_url on public.tutorial_sessions
 for each row execute function public.validate_tutorial_session_meeting_url();
