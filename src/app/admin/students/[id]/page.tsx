@@ -6,6 +6,7 @@ import { hasPermission, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
+import { FeedbackAlert } from "@/components/ui/alert";
 import { ActionForm } from "@/components/action-form";
 import { StatusBadge, type VerificationStatus } from "@/components/ui/status-badge";
 import { formatLagos } from "@/lib/dates";
@@ -23,12 +24,8 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   if (!z.uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [{ data: s }, { data: regs }, canExtend, canWrite] = await Promise.all([
-    supabase
-      .from("students")
-      .select("user_id, matric_no, level, department, programme, is_carryover, verification_status, verification_reason, verified_at, profiles(full_name, email, phone, avatar_path, is_active)")
-      .eq("user_id", id)
-      .maybeSingle(),
+  const [{ data: students, error: studentError }, { data: regs, error: registrationsError }, canExtend, canWrite] = await Promise.all([
+    supabase.rpc("get_admin_student_record", { p_student: id }),
     supabase
       .from("subject_registrations")
       .select("id, status, is_late, created_at, subject_id, subjects(name, code)")
@@ -37,12 +34,22 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     hasPermission("registrations.approve"),
     hasPermission("records.write"),
   ]);
+  if (studentError) {
+    return (
+      <div className="space-y-4">
+        <Link href="/admin/students" className="text-sm font-semibold text-accent underline underline-offset-4">Back to students</Link>
+        <FeedbackAlert heading="Student profile could not be loaded">
+          Refresh the page. If this continues, confirm the latest database migration has been applied.
+        </FeedbackAlert>
+      </div>
+    );
+  }
+  const s = students?.[0];
   if (!s) notFound();
-  const p = one(s.profiles as { full_name: string | null; email: string; phone: string | null; avatar_path: string | null; is_active: boolean } | { full_name: string | null; email: string; phone: string | null; avatar_path: string | null; is_active: boolean }[] | null);
-  const isActive = p?.is_active ?? true;
+  const isActive = s.is_active;
   let photoUrl: string | null = null;
-  if (p?.avatar_path) {
-    const { data } = await supabase.storage.from("student-photos").createSignedUrl(p.avatar_path, 60 * 60);
+  if (s.avatar_path) {
+    const { data } = await supabase.storage.from("student-photos").createSignedUrl(s.avatar_path, 60 * 60);
     photoUrl = data?.signedUrl ?? null;
   }
 
@@ -50,7 +57,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     <div className="space-y-6">
       <Link href="/admin/students" className="text-sm font-semibold text-accent underline underline-offset-4">Back to students</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold break-words">{p?.full_name ?? p?.email}</h1>
+        <h1 className="text-2xl font-bold break-words">{s.full_name ?? s.email}</h1>
         <StatusBadge status={s.verification_status as VerificationStatus} />
       </div>
 
@@ -60,8 +67,8 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           <img src={photoUrl} alt="" className="mb-4 size-24 rounded-full border border-border object-cover" />
         ) : null}
         <dl className="grid gap-3 sm:grid-cols-2">
-          <div><dt className="text-sm text-muted">Email</dt><dd className="font-semibold break-all">{p?.email}</dd></div>
-          <div><dt className="text-sm text-muted">Phone</dt><dd className="font-semibold">{p?.phone ?? "Not provided"}</dd></div>
+          <div><dt className="text-sm text-muted">Email</dt><dd className="font-semibold break-all">{s.email}</dd></div>
+          <div><dt className="text-sm text-muted">Phone</dt><dd className="font-semibold">{s.phone ?? "Not provided"}</dd></div>
           <div><dt className="text-sm text-muted">Matriculation number</dt><dd className="font-semibold break-all">{s.matric_no ?? "Not submitted"}</dd></div>
           <div><dt className="text-sm text-muted">Type</dt><dd className="font-semibold">{s.is_carryover ? "Carryover" : s.level ? `${s.level}-level` : "Not set"}</dd></div>
           <div><dt className="text-sm text-muted">Department</dt><dd className="font-semibold">{s.department ?? "Not set"}</dd></div>
@@ -108,6 +115,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
 
       <section className="space-y-3" aria-labelledby="regs">
         <h2 id="regs" className="text-lg font-semibold">Subject registrations</h2>
+        {registrationsError ? (
+          <FeedbackAlert heading="Subject registrations could not be loaded">
+            Refresh the page or contact an administrator if this continues.
+          </FeedbackAlert>
+        ) : null}
         {(regs ?? []).length === 0 ? (
           <Card><p className="text-muted">No registrations yet.</p></Card>
         ) : (

@@ -90,6 +90,10 @@ select t_eq($$select count(*)::text from list_admin_students('stu2@x.com', null,
 select t_eq($$select count(*)::text from list_admin_students('FUT/003', null, 20, 0)$$, '1', 'admin search matches matriculation number');
 select t_eq($$select count(*)::text from list_admin_students(null, 'pending_verification', 20, 0)$$, '3', 'admin student search applies verification status');
 select t_eq($$select max(total_count)::text from list_admin_students(null, null, 20, 0)$$, '6', 'admin student search returns total count for pagination');
+select t_eq($$select count(*)::text from get_admin_student_record('a0000000-0000-0000-0000-000000000002')$$, '1', 'records staff can read the student profile through scoped RPC');
+select t_as(:s1);
+select t_err($$select * from get_admin_student_record('a0000000-0000-0000-0000-000000000002')$$, 'forbidden', 'student cannot read the admin student profile');
+select t_as(:admin);
 select t_err('select set_account_active(''' || :'admin' || ''', false)', 'cannot manage own account', 'admin cannot deactivate their own account');
 select set_account_active(:s1, false);
 select t_eq($$select is_active::text from profiles where id = 'a0000000-0000-0000-0000-000000000002'$$, 'false', 'deactivation disables the student profile');
