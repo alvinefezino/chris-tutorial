@@ -152,6 +152,20 @@ select t_as(:admin);
 select make_tutor('tutor@x.com');
 select t_err($$select make_tutor('stu1@x.com')$$, 'student activity', 'cannot convert a student who has registrations');
 insert into tutor_subjects select 'a0000000-0000-0000-0000-000000000004', id from subjects where code = 'MTH';
+insert into storage.objects (bucket_id, name) values ('tutor-photos', :'tutor' || '/profile');
+select t_eq(
+  $$select count(*)::text from storage.objects where bucket_id = 'tutor-photos' and name = 'a0000000-0000-0000-0000-000000000004/profile'$$,
+  '1',
+  'tutor manager can read an unreferenced photo during upsert'
+);
+select t_as(:tutor);
+select t_eq(
+  $$select count(*)::text from storage.objects where bucket_id = 'tutor-photos' and name = 'a0000000-0000-0000-0000-000000000004/profile'$$,
+  '0',
+  'tutor cannot read an unpublished unreferenced photo'
+);
+select t_as(:admin);
+delete from storage.objects where bucket_id = 'tutor-photos' and name = :'tutor' || '/profile';
 reset role;
 select t_eq($$select count(*)::text from students where user_id='a0000000-0000-0000-0000-000000000004'$$, '0', 'tutor has no student row');
 set role authenticated; select t_as(:tutor);

@@ -204,7 +204,8 @@ export async function saveTutorProfileAsAdmin(_: ActionState, formData: FormData
         return { error: "Tutor photo storage is missing. Apply supabase/migrations/20261122000010_tutor_photos.sql to Supabase, then try again." };
       }
       if (message.includes("row-level security") || message.includes("permission denied")) {
-        return { error: "Supabase denied the photo upload. Verify the tutor photo migration is applied and your account has tutor-management permission." };
+        console.error("Supabase denied a tutor photo upload:", uploadError.message);
+        return { error: "Supabase denied the photo upload. Apply supabase/migrations/20261206000023_tutor_photo_upsert_policy.sql and confirm your account has tutor-management permission." };
       }
       return { error: `The tutor photo could not be uploaded: ${uploadError.message}` };
     }
