@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FeedbackAlert } from "@/components/ui/alert";
 import { useActionFeedback } from "@/components/ui/toast";
+import { ConfirmedForm } from "@/components/confirmed-form";
 import { decideSession } from "./actions";
 
 export function SessionDecision({ id, mode, venue, url }: { id: string; mode: "physical" | "online"; venue: string | null; url: string | null }) {
@@ -14,8 +15,20 @@ export function SessionDecision({ id, mode, venue, url }: { id: string; mode: "p
     success: "Session decision saved",
   });
   const [rejecting, setRejecting] = useState(false);
+  const confirmation = rejecting
+    ? {
+        title: "Confirm session rejection",
+        description: "Reject this tutor's session proposal? The session will not be available for students to book.",
+        confirmLabel: "Reject session",
+      }
+    : {
+        title: "Confirm session approval",
+        description: "Approve this session and make it available to eligible students?",
+        confirmLabel: "Approve session",
+      };
+
   return (
-    <form action={action} className="space-y-3">
+    <ConfirmedForm action={action} confirmation={confirmation} className="space-y-3">
       <input type="hidden" name="id" value={id} />
       {rejecting ? (
         <div className="space-y-1.5">
@@ -41,6 +54,6 @@ export function SessionDecision({ id, mode, venue, url }: { id: string; mode: "p
         )}
       </div>
       {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
-    </form>
+    </ConfirmedForm>
   );
 }

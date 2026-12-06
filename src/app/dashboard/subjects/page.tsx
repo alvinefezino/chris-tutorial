@@ -101,7 +101,17 @@ export default async function SubjectsPage() {
                   </p>
                 ) : null}
                 {active ? (
-                  <ActionForm action={withdrawSubject} submitLabel="Withdraw" variant="secondary" pendingLabel="Withdrawing...">
+                  <ActionForm
+                    action={withdrawSubject}
+                    submitLabel="Withdraw"
+                    variant="secondary"
+                    pendingLabel="Withdrawing..."
+                    confirmation={{
+                      title: "Withdraw from this subject?",
+                      description: "Remove your active registration for this subject? You may need to register again if you want to continue.",
+                      confirmLabel: "Withdraw",
+                    }}
+                  >
                     <input type="hidden" name="subject" value={s.id} />
                   </ActionForm>
                 ) : (

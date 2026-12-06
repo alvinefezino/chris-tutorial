@@ -100,7 +100,16 @@ export default async function AdminExamPage({ params }: { params: Promise<{ id: 
       {isDraft ? (
         <Card>
           <p className="mb-3 text-sm text-muted">Publishing makes this exam visible to eligible students during its scheduled window. Questions cannot be changed after publishing.</p>
-          <ActionForm action={publishExam} submitLabel="Publish exam" pendingLabel="Publishing exam...">
+          <ActionForm
+            action={publishExam}
+            submitLabel="Publish exam"
+            pendingLabel="Publishing exam..."
+            confirmation={{
+              title: "Publish this exam?",
+              description: "Make the exam visible to eligible students? Questions cannot be changed after publishing.",
+              confirmLabel: "Publish exam",
+            }}
+          >
             <input type="hidden" name="exam_id" value={id} />
           </ActionForm>
         </Card>

@@ -177,7 +177,17 @@ export default async function FinancePage() {
                     {refundable ? (
                       <details>
                         <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-accent">Request a refund</summary>
-                        <ActionForm action={requestRefund} submitLabel="Send refund request" variant="secondary" className="mt-3">
+                        <ActionForm
+                          action={requestRefund}
+                          submitLabel="Send refund request"
+                          variant="secondary"
+                          className="mt-3"
+                          confirmation={{
+                            title: "Send refund request?",
+                            description: "Submit this request for staff review? You cannot send another refund request for the same payment while this request is being reviewed.",
+                            confirmLabel: "Send refund request",
+                          }}
+                        >
                           <input type="hidden" name="payment" value={p.id} />
                           <Field label="Reason" id={`why-${p.id}`} name="reason" required />
                         </ActionForm>

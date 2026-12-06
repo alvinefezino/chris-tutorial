@@ -81,7 +81,16 @@ export default async function AdminResultsPage({
             {canPublish ? (
               <div className="space-y-2">
                 <p className="text-sm text-muted">The exam must be closed before publication.</p>
-                <ActionForm action={publishExamResults} submitLabel="Publish results" pendingLabel="Publishing...">
+                <ActionForm
+                  action={publishExamResults}
+                  submitLabel="Publish results"
+                  pendingLabel="Publishing..."
+                  confirmation={{
+                    title: "Publish these results?",
+                    description: "Make the selected exam results visible to students? Published results will become available in the GPA calculator.",
+                    confirmLabel: "Publish results",
+                  }}
+                >
                   <input type="hidden" name="exam_id" value={selected.id} />
                 </ActionForm>
               </div>

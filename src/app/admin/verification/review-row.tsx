@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FeedbackAlert } from "@/components/ui/alert";
 import { useActionFeedback } from "@/components/ui/toast";
+import { ConfirmedForm } from "@/components/confirmed-form";
 import { reviewVerification } from "./actions";
 
 export function ReviewRow({ studentId }: { studentId: string }) {
@@ -13,9 +14,20 @@ export function ReviewRow({ studentId }: { studentId: string }) {
     success: "Student verification updated",
   });
   const [rejecting, setRejecting] = useState(false);
+  const confirmation = rejecting
+    ? {
+        title: "Confirm student rejection",
+        description: "Reject this verification request? The student will need to correct their details and submit again.",
+        confirmLabel: "Reject verification",
+      }
+    : {
+        title: "Confirm student verification",
+        description: "Verify this student's identity and allow them to use verified-student features?",
+        confirmLabel: "Verify student",
+      };
 
   return (
-    <form action={action} className="space-y-3">
+    <ConfirmedForm action={action} confirmation={confirmation} className="space-y-3">
       <input type="hidden" name="student" value={studentId} />
       {rejecting ? (
         <div className="space-y-1.5">
@@ -54,6 +66,6 @@ export function ReviewRow({ studentId }: { studentId: string }) {
         )}
       </div>
       {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
-    </form>
+    </ConfirmedForm>
   );
 }

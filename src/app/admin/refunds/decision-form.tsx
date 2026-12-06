@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FeedbackAlert } from "@/components/ui/alert";
 import { useActionFeedback } from "@/components/ui/toast";
+import { ConfirmedForm } from "@/components/confirmed-form";
 import { decideRefund } from "./actions";
 
 export function RefundDecision({ id }: { id: string }) {
@@ -13,8 +14,20 @@ export function RefundDecision({ id }: { id: string }) {
     success: "Refund decision saved",
   });
   const [rejecting, setRejecting] = useState(false);
+  const confirmation = rejecting
+    ? {
+        title: "Confirm refund rejection",
+        description: "Reject this refund request? This decision will be recorded for the student.",
+        confirmLabel: "Reject refund",
+      }
+    : {
+        title: "Confirm refund approval",
+        description: "Approve this refund request so staff can record the completed refund?",
+        confirmLabel: "Approve refund",
+      };
+
   return (
-    <form action={action} className="space-y-3">
+    <ConfirmedForm action={action} confirmation={confirmation} className="space-y-3">
       <input type="hidden" name="id" value={id} />
       {rejecting ? (
         <div className="space-y-1.5">
@@ -36,6 +49,6 @@ export function RefundDecision({ id }: { id: string }) {
         )}
       </div>
       {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
-    </form>
+    </ConfirmedForm>
   );
 }

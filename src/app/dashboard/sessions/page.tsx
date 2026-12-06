@@ -65,7 +65,19 @@ export default async function StudentSessionsPage() {
                   {status ? <p className="text-sm font-semibold">{status === "booked" ? "You have a place." : status === "waitlisted" ? "On the waiting list." : "Cancelled."}</p> : null}
 
                   {active ? (
-                    <ActionForm action={cancelBooking} submitLabel={status === "waitlisted" ? "Leave waiting list" : "Cancel booking"} variant="secondary" pendingLabel="Cancelling...">
+                    <ActionForm
+                      action={cancelBooking}
+                      submitLabel={status === "waitlisted" ? "Leave waiting list" : "Cancel booking"}
+                      variant="secondary"
+                      pendingLabel="Cancelling..."
+                      confirmation={{
+                        title: status === "waitlisted" ? "Leave the waiting list?" : "Cancel this booking?",
+                        description: status === "waitlisted"
+                          ? "Remove your place from the waiting list?"
+                          : "Release your place in this session? A waiting-list student may take it, and cancellation may not be available again.",
+                        confirmLabel: status === "waitlisted" ? "Leave waiting list" : "Cancel booking",
+                      }}
+                    >
                       <input type="hidden" name="session" value={s.id} />
                     </ActionForm>
                   ) : (
@@ -77,7 +89,17 @@ export default async function StudentSessionsPage() {
                   {status === "booked" ? (
                     <details>
                       <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-accent">Check in with your tutor&apos;s code</summary>
-                      <ActionForm action={checkIn} submitLabel="Check in" pendingLabel="Checking in..." className="mt-3">
+                      <ActionForm
+                        action={checkIn}
+                        submitLabel="Check in"
+                        pendingLabel="Checking in..."
+                        className="mt-3"
+                        confirmation={{
+                          title: "Record your attendance?",
+                          description: "Submit this code to record your attendance for the session?",
+                          confirmLabel: "Check in",
+                        }}
+                      >
                         <input type="hidden" name="session" value={s.id} />
                         <Field label="6-digit code" id={`code-${s.id}`} name="code" inputMode="numeric" autoComplete="off" maxLength={6} required />
                       </ActionForm>

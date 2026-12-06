@@ -57,8 +57,8 @@ export function ConfirmDialog({
           </div>
         </div>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="secondary" onClick={onCancel} autoFocus className="w-full sm:w-auto">
-            Go back
+          <Button type="button" variant="primary" onClick={onCancel} autoFocus className="w-full sm:w-auto">
+            Cancel
           </Button>
           <Button type="button" variant="danger" onClick={onConfirm} className="w-full sm:w-auto">
             {confirmLabel}

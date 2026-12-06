@@ -6,6 +6,7 @@ import { Calculator, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FeedbackAlert } from "@/components/ui/alert";
+import { ConfirmedButton } from "@/components/confirmed-button";
 import { calculateGpa, calculateSemesterGpas, gradeForPercentage } from "@/lib/gpa";
 import type { PublishedExamResult } from "./page";
 
@@ -300,7 +301,14 @@ export function GpaCalculator({
                   <h2 id="course-combination-heading" className="text-lg font-semibold">Your course combination</h2>
                   <p className="text-sm text-muted">Grade bands: A 70–100, B 60–69, C 50–59, D 45–49, E 40–44, F below 40.</p>
                 </div>
-                <Button type="button" variant="secondary" onClick={clearPlan}>Clear plan</Button>
+                <ConfirmedButton
+                  title="Clear your GPA plan?"
+                  description="Remove all courses and saved credit-unit and semester details from this browser? This cannot be undone."
+                  confirmLabel="Clear plan"
+                  onConfirm={clearPlan}
+                >
+                  Clear plan
+                </ConfirmedButton>
               </div>
               {!planIsComplete ? (
                 <FeedbackAlert tone="warning">Enter valid credit units and a semester for each course to calculate GPA.</FeedbackAlert>
@@ -340,15 +348,17 @@ export function GpaCalculator({
                           className="min-h-11 w-full rounded-control border border-border bg-surface px-3 text-base"
                         />
                       </div>
-                      <Button
-                        type="button"
+                      <ConfirmedButton
                         variant="ghost"
-                        aria-label={`Remove ${course.result.subject_name} from combination`}
-                        onClick={() => saveCourses(courses.filter((item) => item.id !== course.id))}
+                        ariaLabel={`Remove ${course.result.subject_name} from combination`}
+                        title={`Remove ${course.result.subject_name}?`}
+                        description="Remove this course and its saved credit-unit and semester details from your GPA plan?"
+                        confirmLabel="Remove course"
+                        onConfirm={() => saveCourses(courses.filter((item) => item.id !== course.id))}
                       >
                         <Trash2 size={18} aria-hidden="true" />
                         <span className="sm:hidden">Remove course</span>
-                      </Button>
+                      </ConfirmedButton>
                     </Card>
                   </li>
                 ))}

@@ -131,7 +131,16 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
                   <Card className="space-y-3">
                     <p className="font-semibold">{subj?.name} ({subj?.code}): {r.status}{r.is_late ? ", late" : ""}</p>
                     {canExtend && r.status !== "approved" && r.status !== "pending" ? (
-                      <ActionForm action={grantExtension} submitLabel="Grant extension" variant="secondary">
+                      <ActionForm
+                        action={grantExtension}
+                        submitLabel="Grant extension"
+                        variant="secondary"
+                        confirmation={{
+                          title: "Grant this registration extension?",
+                          description: "Apply the new registration deadline to this student? This changes the registration window for the selected subject.",
+                          confirmLabel: "Grant extension",
+                        }}
+                      >
                         <input type="hidden" name="student" value={id} />
                         <input type="hidden" name="subject" value={r.subject_id} />
                         <div className="grid gap-3 sm:grid-cols-2">

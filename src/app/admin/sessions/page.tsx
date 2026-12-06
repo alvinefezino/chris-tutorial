@@ -100,7 +100,17 @@ export default async function AdminSessionsPage() {
                           <Field label="Meeting link" id={`u-${r.id}`} name="url" type="url" defaultValue={r.meeting_url ?? ""} />
                         </div>
                       </ActionForm>
-                      <ActionForm action={cancelSessionAction} submitLabel="Cancel session" variant="danger" pendingLabel="Cancelling...">
+                      <ActionForm
+                        action={cancelSessionAction}
+                        submitLabel="Cancel session"
+                        variant="danger"
+                        pendingLabel="Cancelling..."
+                        confirmation={{
+                          title: "Cancel this session?",
+                          description: "Cancel the session for all booked students? They will no longer be able to attend or check in.",
+                          confirmLabel: "Cancel session",
+                        }}
+                      >
                         <input type="hidden" name="id" value={r.id} />
                         <Field label="Reason for cancelling" id={`c-${r.id}`} name="reason" required />
                       </ActionForm>

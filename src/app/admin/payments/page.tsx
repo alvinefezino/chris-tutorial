@@ -79,7 +79,17 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <Card><p className="text-sm text-muted">Confirmed revenue (all time)</p><p className="text-2xl font-bold">{formatNaira(total)}</p></Card>
         <Card className="space-y-2">
           <p className="text-sm text-muted">Pending transfers</p>
-          <ActionForm action={markStalePayments} submitLabel="Mark 24-hour-old transfers not completed" variant="secondary" pendingLabel="Updating...">
+          <ActionForm
+            action={markStalePayments}
+            submitLabel="Mark 24-hour-old transfers not completed"
+            variant="secondary"
+            pendingLabel="Updating..."
+            confirmation={{
+              title: "Update old pending transfers?",
+              description: "Mark all bank transfers pending for more than 24 hours as not completed? Affected students may need to start a new transfer.",
+              confirmLabel: "Update transfers",
+            }}
+          >
             <p className="text-sm text-muted">Only pending bank transfers older than 24 hours are affected.</p>
           </ActionForm>
         </Card>
@@ -105,10 +115,29 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     </dl>
                     <a href={transfer.proofUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>View receipt image (10-minute link)</a>
                     <div className="flex flex-wrap items-end gap-3">
-                      <ActionForm action={confirmManualPayment} submitLabel="Confirm transfer" pendingLabel="Confirming...">
+                      <ActionForm
+                        action={confirmManualPayment}
+                        submitLabel="Confirm transfer"
+                        pendingLabel="Confirming..."
+                        confirmation={{
+                          title: "Confirm this transfer?",
+                          description: `Confirm the ${formatNaira(payment?.amount_kobo ?? 0)} transfer from ${one(student?.profiles ?? null)?.full_name ?? "this student"} and activate their subscription?`,
+                          confirmLabel: "Confirm transfer",
+                        }}
+                      >
                         <input type="hidden" name="id" value={transfer.id} />
                       </ActionForm>
-                      <ActionForm action={rejectManualPayment} submitLabel="Reject transfer" variant="danger" pendingLabel="Rejecting...">
+                      <ActionForm
+                        action={rejectManualPayment}
+                        submitLabel="Reject transfer"
+                        variant="danger"
+                        pendingLabel="Rejecting..."
+                        confirmation={{
+                          title: "Reject this transfer?",
+                          description: "Reject the submitted receipt and keep the payment unconfirmed? The student will need to make a new valid transfer.",
+                          confirmLabel: "Reject transfer",
+                        }}
+                      >
                         <input type="hidden" name="id" value={transfer.id} />
                         <Field label="Reason for rejection" id={`reject-${transfer.id}`} name="reason" required maxLength={500} />
                       </ActionForm>

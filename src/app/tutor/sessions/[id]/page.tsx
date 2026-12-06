@@ -50,7 +50,16 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           Check-in opens shortly before the start time and closes when the session ends.
         </p>
         <p className="text-4xl font-bold tracking-widest" aria-live="polite">{code ?? "No code yet"}</p>
-        <ActionForm action={openCheckin} submitLabel={code ? "Generate a new code" : "Generate code"} variant="secondary">
+        <ActionForm
+          action={openCheckin}
+          submitLabel={code ? "Generate a new code" : "Generate code"}
+          variant="secondary"
+          confirmation={code ? {
+            title: "Generate a new check-in code?",
+            description: "The current code will stop working immediately. Students will need the new code to check in.",
+            confirmLabel: "Generate new code",
+          } : undefined}
+        >
           <input type="hidden" name="id" value={id} />
         </ActionForm>
       </Card>
@@ -69,7 +78,18 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
                     <p className="text-sm text-muted break-all">{r.matric_no}</p>
                     <p className="text-sm font-semibold">Attendance: {r.attendance ?? "not recorded"}</p>
                   </div>
-                  <ActionForm action={markAttendance} submitLabel={r.attendance ? "Correct record" : "Save"} variant="secondary">
+                  <ActionForm
+                    action={markAttendance}
+                    submitLabel={r.attendance ? "Correct record" : "Save"}
+                    variant="secondary"
+                    confirmation={{
+                      title: r.attendance ? "Correct this attendance record?" : "Record this attendance?",
+                      description: r.attendance
+                        ? "Update the student's official attendance record? The change will be logged with the reason entered below."
+                        : "Save this as the student's official attendance record?",
+                      confirmLabel: r.attendance ? "Correct record" : "Save attendance",
+                    }}
+                  >
                     <input type="hidden" name="session" value={id} />
                     <input type="hidden" name="student" value={r.student_id} />
                     <div className="grid gap-3 sm:grid-cols-2">

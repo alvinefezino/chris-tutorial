@@ -89,7 +89,17 @@ export default async function BankTransferPage({ params }: { params: Promise<{ i
 
           {canSubmit && details.configured ? (
             <Card>
-              <ActionForm action={submitManualPayment} submitLabel="Submit transfer for review" pendingLabel="Submitting..." encType="multipart/form-data">
+              <ActionForm
+                action={submitManualPayment}
+                submitLabel="Submit transfer for review"
+                pendingLabel="Submitting..."
+                encType="multipart/form-data"
+                confirmation={{
+                  title: "Submit transfer details?",
+                  description: "Submit this bank reference and receipt for staff review? You will not be able to edit this report while it is under review.",
+                  confirmLabel: "Submit transfer",
+                }}
+              >
                 <input type="hidden" name="payment" value={payment.id} />
                 <Field label="Bank transfer reference" id="transfer_reference" required maxLength={120} />
                 <div className="space-y-1.5">

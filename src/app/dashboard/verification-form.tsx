@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FeedbackAlert } from "@/components/ui/alert";
 import { useActionFeedback } from "@/components/ui/toast";
+import { ConfirmedForm } from "@/components/confirmed-form";
 import { submitVerification } from "./actions";
 
 export function VerificationForm({
@@ -24,7 +25,16 @@ export function VerificationForm({
     success: "Verification submitted",
   });
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <ConfirmedForm
+      action={action}
+      className="space-y-4"
+      noValidate
+      confirmation={{
+        title: "Submit your student verification?",
+        description: "Submit these academic and matriculation details for staff review? You cannot edit your academic details while verification is pending.",
+        confirmLabel: "Submit for verification",
+      }}
+    >
       {state?.error ? <FeedbackAlert>{state.error}</FeedbackAlert> : null}
       <div className="space-y-1.5">
         <label htmlFor="level" className="block text-sm font-semibold">Level</label>
@@ -51,6 +61,6 @@ export function VerificationForm({
       <Button type="submit" disabled={pending}>
         {pending ? "Submitting..." : "Submit for verification"}
       </Button>
-    </form>
+    </ConfirmedForm>
   );
 }

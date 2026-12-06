@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FeedbackAlert } from "@/components/ui/alert";
+import { ConfirmedForm } from "@/components/confirmed-form";
 import { useActionFeedback } from "@/components/ui/toast";
 import type { ActionState } from "@/app/(auth)/actions";
 import { saveExamAnswer, submitExamAttempt } from "./actions";
@@ -323,9 +324,17 @@ export function ExamAttempt({
             ))}
           </ol>
 
-          <form
-            ref={formRef}
+          <ConfirmedForm
             action={submitAction}
+            confirmation={{
+              title: "Submit your exam?",
+              description: "Submit your answers now? You cannot change them after submission.",
+              confirmLabel: "Submit exam",
+            }}
+            skipConfirmation={() => autoSubmitted.current}
+            formRef={(form) => {
+              formRef.current = form;
+            }}
             onSubmit={() => {
               autoSubmitted.current = true;
             }}
@@ -338,7 +347,7 @@ export function ExamAttempt({
             >
               {submitting ? "Submitting..." : remaining === 0 ? "Submit answers" : "Submit exam"}
             </Button>
-          </form>
+          </ConfirmedForm>
         </>
       )}
     </div>

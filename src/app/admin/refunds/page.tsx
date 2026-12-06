@@ -59,7 +59,17 @@ export default async function RefundsPage() {
                     </dl>
                     {r.status === "requested" ? <RefundDecision id={r.id} /> : null}
                     {r.status === "approved" || r.status === "failed" || r.status === "processing" ? (
-                      <ActionForm action={markRefundProcessed} submitLabel="Record manual refund" variant="secondary" pendingLabel="Recording...">
+                      <ActionForm
+                        action={markRefundProcessed}
+                        submitLabel="Record manual refund"
+                        variant="secondary"
+                        pendingLabel="Recording..."
+                        confirmation={{
+                          title: "Record this refund as complete?",
+                          description: "Mark this refund as processed using the bank reference below? This records completion of the manual payment.",
+                          confirmLabel: "Record refund",
+                        }}
+                      >
                         <input type="hidden" name="id" value={r.id} />
                         <Field label="Bank transfer reference" id={`refund-reference-${r.id}`} name="external_reference" required maxLength={120} />
                       </ActionForm>
