@@ -57,6 +57,7 @@ export default async function StudentsPage({
   const href = (p: number) => `/admin/students?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), page: String(p) })}`;
   const selectedStudentHref = (id: string) => `${href(page)}&student=${encodeURIComponent(id)}`;
 
+  const listedStudent = rows.find((row) => row.user_id === selectedStudentId);
   let idCardStudent: {
     userId: string;
     fullName: string;
@@ -68,42 +69,50 @@ export default async function StudentsPage({
     verificationStatus: VerificationStatus;
     photoUrl: string | null;
   } | null = null;
-  let idCardError = false;
+  const idCardError = Boolean(selectedStudentId && !listedStudent);
+  let idCardWarning = false;
 
-  if (selectedStudentId) {
-    const { data: student, error: studentError } = await supabase
-      .from("students")
-      .select("user_id, matric_no, level, is_carryover, department, programme, verification_status, profiles(full_name, avatar_path)")
-      .eq("user_id", selectedStudentId)
-      .maybeSingle();
+  if (selectedStudentId && listedStudent) {
+    const [studentResult, profileResult] = await Promise.all([
+      supabase
+        .from("students")
+        .select("department, programme")
+        .eq("user_id", selectedStudentId)
+        .maybeSingle(),
+      supabase
+        .from("profiles")
+        .select("avatar_path")
+        .eq("id", selectedStudentId)
+        .maybeSingle(),
+    ]);
 
-    if (studentError || !student) {
-      idCardError = true;
-    } else {
-      const profile = Array.isArray(student.profiles) ? student.profiles[0] : student.profiles;
-      let photoUrl: string | null = null;
-      if (profile?.avatar_path) {
-        const { data: photo } = await supabase.storage.from("student-photos").createSignedUrl(profile.avatar_path, 60 * 60);
-        photoUrl = photo?.signedUrl ?? null;
-      }
-      idCardStudent = {
-        userId: student.user_id,
-        fullName: profile?.full_name ?? "Student",
-        matricNo: student.matric_no,
-        level: student.level,
-        isCarryover: student.is_carryover,
-        department: student.department,
-        programme: student.programme,
-        verificationStatus: student.verification_status,
-        photoUrl,
-      };
+    idCardWarning = Boolean(studentResult.error || profileResult.error);
+    let photoUrl: string | null = null;
+    if (profileResult.data?.avatar_path) {
+      const { data: photo, error: photoError } = await supabase.storage
+        .from("student-photos")
+        .createSignedUrl(profileResult.data.avatar_path, 60 * 60);
+      photoUrl = photo?.signedUrl ?? null;
+      idCardWarning = idCardWarning || Boolean(photoError);
     }
+
+    idCardStudent = {
+      userId: listedStudent.user_id,
+      fullName: listedStudent.full_name ?? listedStudent.email,
+      matricNo: listedStudent.matric_no,
+      level: listedStudent.level,
+      isCarryover: listedStudent.is_carryover,
+      department: studentResult.data?.department ?? null,
+      programme: studentResult.data?.programme ?? null,
+      verificationStatus: listedStudent.verification_status,
+      photoUrl,
+    };
   }
 
   return (
     <div className="space-y-6">
       {selectedStudentId ? (
-        <StudentIdModal closeHref={href(page)} student={idCardStudent} error={idCardError} />
+        <StudentIdModal closeHref={href(page)} student={idCardStudent} error={idCardError} warning={idCardWarning} />
       ) : null}
       <h1 className="text-2xl font-bold">Students</h1>
 

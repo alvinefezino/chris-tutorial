@@ -23,10 +23,12 @@ export function StudentIdModal({
   closeHref,
   student,
   error,
+  warning,
 }: {
   closeHref: string;
   student: StudentIdCard | null;
   error: boolean;
+  warning: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -133,6 +135,11 @@ export function StudentIdModal({
                 </div>
               </div>
             </div>
+            {warning ? (
+              <p role="status" className="text-sm text-warning">
+                Some optional ID card details could not be loaded.
+              </p>
+            ) : null}
             <div className="flex flex-wrap justify-end gap-3">
               <Button type="button" variant="secondary" onClick={close}>Close</Button>
               <Link
