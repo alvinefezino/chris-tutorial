@@ -46,3 +46,29 @@ export async function deleteTeamMember(_: ActionState, formData: FormData): Prom
   revalidatePath("/team");
   return { message: "Team member deleted." };
 }
+
+export async function moveTeamMemberOrder(_: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = z.object({
+    id: z.uuid(),
+    direction: z.enum(["up", "down"]),
+  }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Invalid team member placement request." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("move_team_member_order", {
+    p_id: parsed.data.id,
+    p_direction: parsed.data.direction,
+  });
+  if (error) {
+    return {
+      error: rpcMessage(error.message, {
+        forbidden: "You do not have permission to arrange team members.",
+        "team member not found": "That team member no longer exists.",
+        "invalid direction": "Choose whether to move the team member up or down.",
+      }, "The team member placement could not be changed."),
+    };
+  }
+  revalidatePath("/admin/team");
+  revalidatePath("/team");
+  return { message: `Team member moved ${parsed.data.direction}.` };
+}

@@ -23,9 +23,15 @@ export default function TeamAdminLoading() {
         <Skeleton className="h-11 w-40" />
       </Card>
       {Array.from({ length: 2 }, (_, index) => (
-        <Card key={index} className="space-y-3">
+        <Card key={index} className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <Skeleton className="h-4 w-40" />
+            <div className="flex gap-2">
+              <Skeleton className="h-11 w-28" />
+              <Skeleton className="h-11 w-28" />
+            </div>
+          </div>
           <Skeleton className="h-5 w-56 max-w-full" />
-          <Skeleton className="h-11 w-36" />
         </Card>
       ))}
     </div>

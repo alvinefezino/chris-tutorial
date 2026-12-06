@@ -102,6 +102,56 @@ export async function assignSubject(_: ActionState, formData: FormData): Promise
   return { message: "Subject assigned." };
 }
 
+export async function assignSubjectToTutors(_: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = z.object({
+    subject: z.uuid(),
+    tutors: z.array(z.uuid()).min(1, "Choose at least one tutor."),
+  }).safeParse({
+    subject: formData.get("subject"),
+    tutors: formData.getAll("tutors"),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const tutorIds = [...new Set(parsed.data.tutors)];
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("tutor_subjects")
+    .upsert(
+      tutorIds.map((tutorId) => ({ tutor_id: tutorId, subject_id: parsed.data.subject })),
+      { ignoreDuplicates: true },
+    );
+  if (error) return { error: "The subject could not be assigned to the selected tutors." };
+  revalidatePath("/admin/tutors");
+  revalidatePath("/tutors");
+  return { message: `Subject assigned to ${tutorIds.length} tutor${tutorIds.length === 1 ? "" : "s"}.` };
+}
+
+export async function moveTutorOrder(_: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = z.object({
+    tutor: z.uuid(),
+    direction: z.enum(["up", "down"]),
+  }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Invalid tutor placement request." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("move_tutor_order", {
+    p_user: parsed.data.tutor,
+    p_direction: parsed.data.direction,
+  });
+  if (error) {
+    return {
+      error: rpcMessage(error.message, {
+        forbidden: "You do not have permission to arrange tutors.",
+        "not a tutor": "That account is no longer a tutor.",
+        "invalid direction": "Choose whether to move the tutor up or down.",
+      }, "The tutor placement could not be changed."),
+    };
+  }
+  revalidatePath("/admin/tutors");
+  revalidatePath("/tutors");
+  return { message: `Tutor moved ${parsed.data.direction}.` };
+}
+
 export async function unassignSubject(_: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = assignSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "Invalid request." };
@@ -148,7 +198,16 @@ export async function saveTutorProfileAsAdmin(_: ActionState, formData: FormData
     const { error: uploadError } = await supabase.storage
       .from("tutor-photos")
       .upload(photoPath, bytes, { contentType: photoEntry.type, upsert: true, cacheControl: "3600" });
-    if (uploadError) return { error: "The tutor photo could not be uploaded. Check that the tutor photo storage migration has been applied." };
+    if (uploadError) {
+      const message = uploadError.message.toLowerCase();
+      if (message.includes("bucket not found") || message.includes("bucket does not exist")) {
+        return { error: "Tutor photo storage is missing. Apply supabase/migrations/20261122000010_tutor_photos.sql to Supabase, then try again." };
+      }
+      if (message.includes("row-level security") || message.includes("permission denied")) {
+        return { error: "Supabase denied the photo upload. Verify the tutor photo migration is applied and your account has tutor-management permission." };
+      }
+      return { error: `The tutor photo could not be uploaded: ${uploadError.message}` };
+    }
   } else if (photoEntry !== null && !(photoEntry instanceof File)) {
     return { error: "Invalid image upload." };
   }

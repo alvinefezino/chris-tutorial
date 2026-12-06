@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { ActionForm } from "@/components/action-form";
-import { assignSubject, inviteTutor, makeTutor, removeTutor, saveTutorProfileAsAdmin, setTutorPublished, unassignSubject } from "./actions";
+import { assignSubject, assignSubjectToTutors, inviteTutor, makeTutor, moveTutorOrder, removeTutor, saveTutorProfileAsAdmin, setTutorPublished, unassignSubject } from "./actions";
 import { setAccountActive } from "../users/actions";
 
 export const metadata: Metadata = { title: "Tutors" };
@@ -37,7 +37,7 @@ export default async function TutorsPage() {
         <h1 className="text-2xl font-bold">Tutors</h1>
         <p className="mt-1 max-w-prose text-muted">
           Invite a new tutor by email, or grant the tutor role to someone who already registered. Accounts with student
-          registrations cannot be converted.
+          registrations cannot be converted. Use the move buttons to arrange the public tutor directory.
         </p>
       </div>
 
@@ -61,12 +61,72 @@ export default async function TutorsPage() {
             <Field label="Tutor email" id="existing-tutor-email" name="email" type="email" autoComplete="off" required />
           </ActionForm>
         </Card>
+        <Card className="space-y-3 md:col-span-2">
+          <div>
+            <h2 className="text-lg font-semibold">Assign a course to multiple tutors</h2>
+            <p className="mt-1 text-sm text-muted">A course can be assigned to more than one tutor. Existing assignments are kept.</p>
+          </div>
+          {tutorRows.length === 0 ? (
+            <p className="text-sm text-muted">Add or invite a tutor before assigning courses.</p>
+          ) : (
+            <ActionForm action={assignSubjectToTutors} submitLabel="Assign course" pendingLabel="Assigning..." variant="secondary">
+              <div className="space-y-1.5">
+                <label htmlFor="bulk-subject" className="block text-sm font-semibold">Course</label>
+                <select id="bulk-subject" name="subject" required className="min-h-11 w-full max-w-md rounded-control border border-border bg-surface px-3 text-base">
+                  {(subjects ?? []).map((subject) => (
+                    <option key={subject.id} value={subject.id}>{subject.name}</option>
+                  ))}
+                </select>
+              </div>
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-semibold">Select tutors</legend>
+                <p className="text-sm text-muted">Choose everyone who should teach this course.</p>
+                <ul className="grid max-h-60 gap-1 overflow-y-auto rounded-control border border-border p-2 sm:grid-cols-2">
+                  {tutorRows.map((tutor) => (
+                    <li key={tutor.user_id}>
+                      <label htmlFor={`bulk-tutor-${tutor.user_id}`} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-2 hover:bg-background">
+                        <input
+                          id={`bulk-tutor-${tutor.user_id}`}
+                          type="checkbox"
+                          name="tutors"
+                          value={tutor.user_id}
+                          className="size-4 shrink-0 accent-accent"
+                        />
+                        <span className="min-w-0 break-words">
+                          {tutor.full_name ?? tutor.email}
+                          {!tutor.is_active ? <span className="ml-2 text-xs text-muted">(inactive)</span> : null}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </fieldset>
+            </ActionForm>
+          )}
+        </Card>
       </div>
 
       <ul className="space-y-4">
-        {tutorRows.map((t) => (
+        {tutorRows.map((t, index) => (
           <li key={t.user_id}>
             <Card className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold">Directory position {index + 1}</p>
+                <div className="flex flex-wrap gap-2">
+                  {index > 0 ? (
+                    <ActionForm action={moveTutorOrder} submitLabel="Move up" pendingLabel="Moving..." variant="secondary" className="space-y-0">
+                      <input type="hidden" name="tutor" value={t.user_id} />
+                      <input type="hidden" name="direction" value="up" />
+                    </ActionForm>
+                  ) : null}
+                  {index < tutorRows.length - 1 ? (
+                    <ActionForm action={moveTutorOrder} submitLabel="Move down" pendingLabel="Moving..." variant="secondary" className="space-y-0">
+                      <input type="hidden" name="tutor" value={t.user_id} />
+                      <input type="hidden" name="direction" value="down" />
+                    </ActionForm>
+                  ) : null}
+                </div>
+              </div>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold break-words">{t.full_name ?? t.email}</p>

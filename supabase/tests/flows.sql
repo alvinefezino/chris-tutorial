@@ -430,6 +430,25 @@ select t_eq($$select count(*)::text from public_tutors()$$, '0', 'editing a publ
 reset role; set role authenticated; select t_as(:admin);
 select set_tutor_published('a0000000-0000-0000-0000-000000000004', true);
 select t_eq($$select count(*)::text from list_tutors() where published$$, '1', 'admin sees publish state');
+reset role;
+insert into user_roles (user_id, role_id)
+select :'admin', id from roles where key = 'tutor'
+on conflict do nothing;
+set role authenticated; select t_as(:admin);
+insert into tutor_subjects (tutor_id, subject_id)
+select :'admin', id from subjects where code = 'MTH'
+on conflict do nothing;
+select t_eq(
+  $$select count(distinct tutor_id)::text from tutor_subjects where subject_id = (select id from subjects where code = 'MTH')$$,
+  '2',
+  'one course can be assigned to multiple tutors'
+);
+select move_tutor_order(:'admin'::uuid, 'up');
+select t_eq(
+  $$select user_id::text from list_tutors() limit 1$$,
+  'a0000000-0000-0000-0000-000000000001',
+  'tutor move button persists the requested directory order'
+);
 select t_err($$select remove_tutor('a0000000-0000-0000-0000-000000000004')$$, 'upcoming sessions', 'tutor with an upcoming session cannot be removed');
 reset role;
 update tutorial_sessions set starts_at = now() - interval '3 hours', ends_at = now() - interval '1 hour';
@@ -509,5 +528,23 @@ select t_eq(
   $$select violation_type from list_exam_results('$$ || :'exam_test_id' || $$')$$,
   'paste',
   'authorized staff can review the violation type'
+);
+reset role;
+
+-- public team placement ---------------------------------------------------------------------------
+set role authenticated; select t_as(:admin);
+select save_team_member(null, 'Ordering Test Alpha', '', '', '', 0, true) as team_order_alpha \gset
+select save_team_member(null, 'Ordering Test Beta', '', '', '', 0, true) as team_order_beta \gset
+select move_team_member_order(:'team_order_alpha'::uuid, 'down');
+select t_eq(
+  $$select string_agg(name, ',' order by sort_order) from team_members where name in ('Ordering Test Alpha', 'Ordering Test Beta')$$,
+  'Ordering Test Beta,Ordering Test Alpha',
+  'team move button persists the requested public order'
+);
+select move_team_member_order(:'team_order_alpha'::uuid, 'down');
+select t_eq(
+  $$select string_agg(name, ',' order by sort_order) from team_members where name in ('Ordering Test Alpha', 'Ordering Test Beta')$$,
+  'Ordering Test Beta,Ordering Test Alpha',
+  'moving the last team member down leaves order unchanged'
 );
 reset role;
