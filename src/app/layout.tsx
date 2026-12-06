@@ -8,6 +8,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Chris Tutorial", template: "%s | Chris Tutorial" },
   description: "Tutorial registration, schedules, attendance, exams and results for FUTES Iyin-Ekiti students.",
+  icons: {
+    icon: "/chris-tutorial-logo.png",
+    apple: "/chris-tutorial-logo.png",
+  },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
